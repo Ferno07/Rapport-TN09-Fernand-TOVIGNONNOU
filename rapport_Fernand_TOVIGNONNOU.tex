@@ -1,0 +1,582 @@
+% =====================================================================
+%  Rapport de stage GI03 – UTC
+%  Fernand TOVIGNONNOU – BibLibre – Odoo 18
+% =====================================================================
+\documentclass[11pt,a4paper,oneside]{report}
+
+% ---------- Langue et encodage ----------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}   % typographie française : espaces insécables
+% automatiques avant : ; ! ?, alinéa au premier
+% paragraphe, majuscules accentuées, « guillemets »
+\usepackage{lmodern}         % une seule police, sobre (consigne « Fonte »)
+\usepackage{microtype}       % meilleure justification et césure
+
+% ---------- Mise en page ----------------------------------------------
+\usepackage[margin=2.5cm]{geometry}
+\setlength{\parindent}{1cm}  % alinéa à la française (consigne « Alinéa »)
+\usepackage{setspace}
+\onehalfspacing
+
+% ---------- Outils ----------------------------------------------------
+\usepackage{graphicx}        % logos et captures d'écran (dossier images/)
+\graphicspath{{images/}}
+\usepackage{xcolor}
+\usepackage{csquotes}        % \enquote{...} -> « ... » avec les bonnes espaces
+\usepackage{booktabs,tabularx,longtable}
+\usepackage{enumitem}
+\usepackage{tikz}            % schéma du cycle de vie d'un ticket
+\usetikzlibrary{positioning,arrows.meta,shapes,babel} % babel : évite les conflits
+% avec « : » actif en français
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% Listes à la française : tiret, pas de puce (consigne « Énumérations »)
+\setlist[itemize]{label=--}
+
+% ---------- Code Python / XML (listings, sans -shell-escape) -----------
+% Remarque : minted donne un meilleur rendu mais impose -shell-escape
+% et Pygments ; listings compile partout.
+\usepackage{listings}
+\lstset{
+	basicstyle=\ttfamily\small,    % fonte « machine à écrire »
+	keywordstyle=\color{blue!60!black}\bfseries,
+	commentstyle=\color{gray}\itshape,
+	stringstyle=\color{green!40!black},
+	frame=single, breaklines=true, numbers=left, numberstyle=\tiny,
+	columns=fullflexible, keepspaces=true, showstringspaces=false,
+	inputencoding=utf8, extendedchars=true,
+	literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1
+	{É}{{\'E}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {ù}{{\`u}}1
+}
+\renewcommand{\lstlistingname}{Extrait}
+\renewcommand{\lstlistlistingname}{Liste des extraits de code}
+
+% ---------- En-têtes et pieds de page --------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small Rapport de stage GI03}
+\fancyfoot[C]{\thepage}
+
+% ---------- Repères de relecture ---------------------------------------
+% \acompleter{...} affiche en rouge ce qui reste à préciser.
+% Pour la version finale, il suffit de chercher « acompleter » dans les
+% fichiers : il ne doit plus en rester aucun.
+\newcommand{\acompleter}[1]{\textcolor{red}{[À compléter~: #1]}}
+
+% ---------- Informations du rapport (réutilisées sur la couverture) ---
+\newcommand{\auteur}{Fernand \textsc{Tovignonnou}}
+\newcommand{\titrerapport}{Adaptation de l'ERP Odoo~18 aux processus de gestion de BibLibre}
+\newcommand{\soustitre}{Règles métier, ergonomie et contributions à l'écosystème OCA}
+
+\begin{document}
+	
+	% ===================== Pages liminaires ===============================
+	\pagenumbering{roman}
+	% ===================== Couverture ====================================
+	% Toutes les informations exigées : nom, semestre, type de stage,
+	% université et département, entreprise et adresse, suiveurs, dates,
+	% titre, logos.
+	\begin{titlepage}
+		\centering
+		% Logos : déposer utc.png et biblibre.png dans le dossier images/
+		% (décommenter une fois les fichiers présents)
+		% \includegraphics[height=2cm]{utc}\hfill\includegraphics[height=2cm]{biblibre}
+		\vspace*{1cm}
+		
+		{\large Université de technologie de Compiègne\\
+			Département Génie informatique\par}
+		\vspace{0.5cm}
+		{\large Rapport de stage d'assistant ingénieur -- semestre GI03\par}
+		\vspace{2cm}
+		
+		\rule{\linewidth}{0.5pt}\\[0.4cm]
+		{\LARGE\bfseries \titrerapport\par}
+		\vspace{0.3cm}
+		{\Large \soustitre\par}
+		\rule{\linewidth}{0.5pt}
+		\vspace{2cm}
+		
+		{\Large \auteur\par}
+		\vspace{0.5cm}
+		Stage effectué du 17~septembre~2026 au 5~février~2027
+		\vfill
+		
+		\begin{tabularx}{\linewidth}{@{}X X@{}}
+			\textbf{Entreprise d'accueil} & \textbf{Encadrement} \\
+			BibLibre SARL                 & Tuteur en entreprise~: M.~Arthur \textsc{Suzuki} \\
+			23~rue Fauchier               & Suiveur UTC~: M.~Ahmed \textsc{Lounis} \\
+			13002~Marseille               & \\
+		\end{tabularx}
+	\end{titlepage}
+	
+	% ===================== Remerciements (facultatif, sobre) =============
+	\chapter*{Remerciements}
+	
+	Je remercie M.~Arthur \textsc{Suzuki}, mon tuteur, pour sa disponibilité et pour la rigueur de ses relectures de code. Ses remarques m'ont appris à écrire un code plus propre et à mieux connaître les conventions d'Odoo.
+	
+	Je remercie M.~Paul \textsc{Poulain}, gérant de BibLibre, de m'avoir accueilli dans son entreprise et confié l'évolution d'un outil qu'il utilise chaque jour. La précision de ses demandes et de ses retours de test m'a beaucoup aidé à comprendre les besoins réels derrière chaque ticket.
+	
+	Je remercie également l'ensemble des salariés de BibLibre pour leur accueil, ainsi que M.~Ahmed \textsc{Lounis}, mon suiveur à l'Université de technologie de Compiègne, pour le suivi de ce stage.
+	\clearpage
+	
+	% ===================== Résumé technique (une demi-page) ==============
+	\chapter*{Résumé}
+	
+	Ce rapport présente mon stage d'assistant ingénieur effectué chez BibLibre, une société marseillaise spécialisée dans les logiciels libres pour les bibliothèques, du 17~septembre~2026 au 5~février~2027. BibLibre gère ses devis, ses commandes, ses contrats, ses factures et ses projets avec l'ERP libre Odoo, qu'elle fait passer de la version~8 à la version~18. Ma mission consistait à adapter cette nouvelle version aux processus de l'entreprise, à partir de tickets rédigés par le gérant.
+	
+	J'ai traité vingt et un tickets. Ils portent sur la fiabilité du cycle de vente (verrouillage des commandes confirmées, contrôles de cohérence avec la facturation), sur le lien entre les ventes et la gestion de la relation client, sur le suivi des projets et des contrats et sur l'ergonomie de l'interface. J'ai aussi intégré plusieurs modules de l'Odoo Community Association et proposé une amélioration de l'un d'eux à cette communauté. Chaque développement est passé par une revue de code puis par une validation fonctionnelle.
+	
+	Après une présentation de BibLibre et de son équipe, le document décrit la mission et son organisation, puis détaille les principales réalisations avant de dresser un bilan.
+	
+	\section*{Abstract}
+	
+	This report describes my engineering internship at BibLibre, a company based in Marseille that provides open source software and services to libraries. BibLibre runs its sales, contracts, invoicing and projects on the open source ERP Odoo and is migrating from version~8 to version~18. My task was to adapt Odoo~18 to the company's business processes, based on tickets written by its manager. I handled twenty-one tickets covering the reliability of the sales cycle, the link between sales and CRM, project and contract tracking, and user interface improvements. I also integrated several modules from the Odoo Community Association and submitted an improvement to one of them. Every change went through code review and functional testing.
+	\clearpage
+	
+	
+	% Sommaire : uniquement les chapitres (une page), avec numéros de page
+	\begingroup
+	\setcounter{tocdepth}{0}
+	\renewcommand{\contentsname}{Sommaire}
+	\tableofcontents
+	\endgroup
+	\clearpage
+	
+	% ===================== Corps du rapport ===============================
+	\pagenumbering{arabic}
+	% ===================== Introduction (≈ 2 pages) =====================
+	\chapter*{Introduction}
+	\addcontentsline{toc}{chapter}{Introduction}
+	\markboth{Introduction}{}
+	
+	Une petite entreprise de services passe une grande partie de son temps à produire des devis, à suivre des commandes, à renouveler des contrats et à facturer. Lorsque ces opérations reposent sur un progiciel de gestion intégré (ERP), la qualité de l'outil se mesure moins à l'étendue de ses fonctionnalités qu'à sa capacité à suivre fidèlement les règles de l'entreprise. Un champ inutile, une commande modifiable après confirmation ou une tâche facturable alors qu'elle n'est pas terminée suffisent à introduire des erreurs dans la chaîne commerciale.
+	
+	BibLibre se trouve exactement dans cette situation. Cette société marseillaise, spécialisée dans les logiciels libres pour les bibliothèques, gère son activité avec Odoo, un ERP lui-même libre. Elle utilisait jusqu'ici la version~8, sortie en 2014, et a entrepris de passer à la version~18. Ce saut de dix versions ne se résume pas à une mise à jour technique. Beaucoup de comportements ont changé entre les deux versions, et une partie des adaptations réalisées au fil des années sur l'ancienne installation devait être reprise, repensée ou abandonnée.
+	
+	C'est dans ce contexte que j'ai effectué mon stage d'assistant ingénieur, du 17~septembre~2026 au 5~février~2027. Ma mission consistait à faire évoluer l'installation Odoo~18 de BibLibre à partir de tickets rédigés par le gérant de l'entreprise, qui est aussi l'un de ses principaux utilisateurs. Ces demandes couvraient les ventes, la facturation, les contrats, les projets et la gestion de la relation client.
+	
+	Ce travail soulève une question qui a guidé l'ensemble du stage~: comment adapter un ERP généraliste au fonctionnement d'un prestataire de services, sans multiplier les développements spécifiques qui compliqueront les futures montées de version~? Selon les cas, la réponse a été de configurer, de développer un module propre à BibLibre ou de réutiliser un module de la communauté.
+	
+	Ce rapport présente d'abord BibLibre et l'équipe qui m'a accueilli (chapitre~\ref{ch:biblibre}). Il décrit ensuite la mission qui m'a été confiée, son organisation et les outils utilisés (chapitre~\ref{ch:mission}). Le chapitre~\ref{ch:realisations} détaille les principales réalisations, regroupées par thème. La conclusion dresse enfin le bilan du stage et en évoque les perspectives.
+	
+	% ===================== Partie 1 : entreprise et équipe (≈ 6 pages) ===
+	\chapter{BibLibre, prestataire de logiciels libres pour les bibliothèques}
+	\label{ch:biblibre}
+	
+	Avant de présenter ma mission, il est utile de comprendre ce que fait BibLibre et pourquoi un outil de gestion comme Odoo compte autant pour elle. Ce chapitre retrace l'histoire et le métier de l'entreprise, la situe dans son marché, puis décrit l'équipe qui m'a accueilli et sa façon de travailler.
+	
+	\section{Histoire et métier de BibLibre}
+	
+	BibLibre a été créée en 2007 à Marseille~\cite{wikikoha}. Elle prolonge l'activité de consultants indépendants qui travaillaient depuis environ cinq ans sur les logiciels libres en bibliothèque, et en particulier sur Koha. L'un d'eux, Paul Poulain, développeur de Koha depuis 2002 et responsable de plusieurs de ses versions, est aujourd'hui le gérant de la société.
+	
+	Le métier de BibLibre n'est pas de vendre des licences, puisque les logiciels qu'elle utilise sont libres et gratuits. L'entreprise vend des services autour de ces logiciels~: gestion de projet, installation, migration des données depuis l'ancien système de la bibliothèque, formation des équipes, développements à la demande, hébergement et support~\cite{drupalbiblibre}. Ses clients sont surtout des bibliothèques universitaires et des bibliothèques de lecture publique, en France pour l'essentiel.
+	
+	Ce modèle économique a une conséquence directe sur mon stage. Le chiffre d'affaires de BibLibre provient de prestations, de contrats de maintenance et d'hébergement renouvelés chaque année, et non de la vente de produits physiques. Son outil de gestion doit donc bien suivre des devis, des contrats récurrents et des projets, et beaucoup moins des stocks ou des livraisons.
+	
+	\section{Produits et réalisations}
+	
+	Le produit central de BibLibre est Koha, un système intégré de gestion de bibliothèque (SIGB). Un SIGB gère le catalogue des documents, les prêts et les retours, les lecteurs, les acquisitions et la recherche en ligne. Koha est né en 1999 en Nouvelle-Zélande et compte parmi les premiers SIGB libres. BibLibre est l'un de ses contributeurs les plus actifs à l'échelle internationale.
+	
+	L'entreprise intervient aussi sur d'autres logiciels libres utiles aux bibliothèques~: Bokeh, un portail documentaire, Drupal pour les sites web, Omeka pour les bibliothèques numériques et Coral pour la gestion des ressources électroniques.
+	
+	Parmi ses réalisations, le projet mené en 2008 avec les trois universités de Marseille illustre bien son métier. Ces universités ont choisi Koha à l'issue d'un appel d'offres pour leur catalogue commun et ont confié à BibLibre la migration des données, le support et la formation~\cite{librarytech}. Le catalogue comptait alors plus de 750~000~documents. Aix-Marseille Université, issue de la fusion de ces établissements, fait encore appel à BibLibre pour la maintenance de son installation \acompleter{vérifier que le marché de 2024 a bien été attribué à BibLibre}.
+	
+	\section{Place dans le marché des logiciels de bibliothèque}
+	
+	Avec 27~salariés, BibLibre est une petite entreprise. Ce chiffre reste toutefois significatif à l'échelle de son secteur, où de nombreux prestataires spécialisés dans le logiciel libre comptent moins de dix personnes. Une partie des salariés travaille à distance, depuis différentes régions de France, ce qui donne aux outils partagés comme la forge logicielle ou l'ERP un rôle central dans l'organisation.
+	
+	Le marché des SIGB se partage entre deux familles d'acteurs. D'un côté, des éditeurs de logiciels propriétaires vendent des licences et le service associé \acompleter{citer deux ou trois éditeurs propriétaires présents en France}. De l'autre, des prestataires de logiciels libres vendent uniquement du service, comme PMB Services autour du logiciel PMB ou Bibliossimo autour de Bokeh. Sur Koha, BibLibre côtoie d'autres prestataires, notamment ByWater Solutions aux États-Unis, avec qui la relation relève autant de la coopération au sein de la communauté que de la concurrence.
+	
+	En 2014, BibLibre s'est associée à l'éditeur AFI pour proposer une offre commune de logiciels libres, présentée comme le premier pôle européen du logiciel libre dédié aux bibliothèques~\cite{livreshebdo}. Cette alliance montre une tendance de fond~: les bibliothèques publiques, contraintes par leurs budgets et attachées à la maîtrise de leurs données, se tournent de plus en plus vers des solutions libres, à condition de trouver un prestataire capable d'en assurer le support.
+	
+	\section{Organisation interne et outil de gestion}
+	
+	\acompleter{décrire en quelques lignes les grands pôles de BibLibre (par exemple projets, développement, support, hébergement, administration) et leur rôle, sans organigramme nominatif}
+	
+	Pour gérer son activité, BibLibre utilise Odoo, un ERP libre développé par la société belge Odoo~S.A. Odoo est organisé en modules (ventes, facturation, gestion de la relation client, projets, contacts) qui partagent la même base de données. Un devis créé dans le module Ventes peut ainsi devenir une commande, puis une facture, puis être rattaché à un projet, sans ressaisie.
+	
+	Cet outil est au cœur du fonctionnement de l'entreprise. C'est là que sont préparés les devis, suivis les contrats de maintenance, facturées les prestations et planifiés les projets. Une erreur dans Odoo peut se traduire par une prestation oubliée à la facturation ou par un engagement mal suivi auprès d'un client. Les évolutions sur lesquelles j'ai travaillé ont donc un effet direct sur la gestion quotidienne de l'entreprise, même si elles ne sont jamais visibles par les bibliothèques clientes.
+	
+	\section{Équipe d'accueil et méthodes de travail}
+	
+	J'ai travaillé au sein d'une petite équipe consacrée à l'installation Odoo de BibLibre. Trois personnes interviennent sur chaque évolution.
+	
+	Paul Poulain, gérant de l'entreprise, est à la fois le donneur d'ordre et l'un des principaux utilisateurs de l'outil. C'est lui qui rédige les tickets, avec une description du problème, souvent une capture d'écran et parfois une liste précise de ce qui est attendu. Arthur Suzuki, développeur et tuteur de mon stage, relit le code de chaque modification avant son intégration. J'étais quant à moi chargé de l'analyse et du développement.
+	
+	Les échanges passent par la forge logicielle interne de l'entreprise, \texttt{git.biblibre.com}, qui héberge le dépôt \texttt{odoo\_addons\_abi} \acompleter{nom de l'outil de forge, par exemple Gitea ou GitLab}. Ce dépôt rassemble les modules spécifiques à BibLibre. Chaque demande y est un ticket, et la discussion qui suit dans les commentaires permet de préciser le besoin, de proposer une solution ou de signaler un problème lors des tests.
+	
+	Chaque personne dispose de son propre environnement Odoo, distinct de l'installation utilisée au quotidien. Je développais et testais dans le mien, et le gérant validait dans le sien. Cette séparation évite de tester directement sur les données réelles de l'entreprise.
+	
+	Le traitement d'un ticket suit toujours le même cycle, représenté sur la figure~\ref{fig:cycle}. Une fois le développement terminé, je proposais mes modifications sous la forme d'une demande de fusion (\emph{pull request}). Arthur Suzuki en faisait la revue et demandait des corrections si nécessaire. Après sa validation, la modification était fusionnée dans la branche principale, par lui ou parfois par moi. J'ajoutais alors au ticket l'étiquette \enquote{à valider}, qui signalait au gérant que la fonctionnalité était prête à être testée. Il vérifiait son fonctionnement dans son environnement et fermait le ticket si le résultat lui convenait.
+	
+	\begin{figure}[htbp]
+		\centering
+		\begin{tikzpicture}[
+			node distance=0.7cm and 0.6cm,
+			etape/.style={draw, rounded corners, align=center, minimum width=3.2cm,
+				minimum height=1cm, font=\small},
+			fleche/.style={-{Stealth}, thick}]
+			\node[etape, fill=blue!10]  (ticket) {Ouverture du ticket\\(gérant)};
+			\node[etape, right=of ticket] (dev) {Développement et tests\\(stagiaire)};
+			\node[etape, right=of dev, fill=orange!15] (revue) {Revue de code\\(tuteur)};
+			\node[etape, below=of revue] (merge) {Fusion et étiquette\\\enquote{à valider}};
+			\node[etape, left=of merge, fill=orange!15] (recette) {Validation fonctionnelle\\(gérant)};
+			\node[etape, left=of recette, fill=green!15] (ferme) {Ticket fermé};
+			\draw[fleche] (ticket) -- (dev);
+			\draw[fleche] (dev) -- (revue);
+			\draw[fleche] (revue) -- (merge);
+			\draw[fleche] (merge) -- (recette);
+			\draw[fleche] (recette) -- node[above, font=\footnotesize]{conforme} (ferme);
+			\draw[fleche, dashed] (recette.north) -- node[right, font=\footnotesize]{à corriger} (dev.south);
+		\end{tikzpicture}
+		\caption{Cycle de traitement d'un ticket}
+		\label{fig:cycle}
+	\end{figure}
+	
+	Ce fonctionnement repose sur une double validation. La revue de code contrôle la qualité technique de la modification. La validation par le gérant vérifie qu'elle répond bien au besoin exprimé. Il ne s'agit pas d'une méthode agile formalisée, avec des itérations et des réunions planifiées, mais d'un flux continu de demandes traitées par ordre de priorité, qui convient bien à une équipe de cette taille \acompleter{préciser comment les priorités étaient fixées, et s'il existait des points réguliers avec le tuteur}.
+	
+	Ce premier chapitre a montré que BibLibre est une entreprise de services dont l'activité repose sur des contrats et des projets suivis dans Odoo. Le chapitre suivant présente la mission qui m'a été confiée dans ce cadre.
+	
+	% ===================== Partie 2 : la mission (≈ 6 pages) =============
+	\chapter{Mission~: adapter Odoo~18 aux processus de BibLibre}
+	\label{ch:mission}
+	
+	Ce chapitre précise le sujet du stage et le contexte de la migration, puis retrace le déroulement de la mission. Il présente ensuite mes contributions et les outils utilisés, avant une première prise de recul sur l'intérêt de ce travail.
+	
+	\section{Sujet et contexte de la migration}
+	
+	Le sujet validé dans ma convention de stage portait sur le développement de modules personnalisés pour Odoo~18, dans les domaines des ventes, des contrats, de la facturation et des projets \acompleter{recopier l'intitulé exact de la convention}. Ce sujet n'a pas changé sur le fond pendant le stage. Il s'est en revanche précisé au fil des tickets, qui ont fait apparaître des besoins que la convention ne pouvait pas détailler.
+	
+	Ce travail s'inscrit dans la migration de l'outil de gestion de BibLibre d'Odoo~8 vers Odoo~18. Entre ces deux versions, l'interface a été entièrement refondue, plusieurs modèles de données ont changé et une partie des modules communautaires a été réécrite. Une migration de cette ampleur ne consiste donc pas seulement à transférer les données. Il faut aussi vérifier, pour chaque habitude de travail, si Odoo~18 la permet encore, si elle doit être reconstruite ou si elle peut être abandonnée.
+	
+	À mon arrivée, l'installation Odoo~18 existait déjà, et le dépôt \texttt{odoo\_addons\_abi} contenait plusieurs modules spécifiques, comme \texttt{abi\_crm\_additions} \acompleter{état exact de la migration à l'arrivée~: date prévue de bascule, données déjà reprises, qui avait mené ce travail}. Je n'ai donc pas construit l'outil de zéro. J'ai repris un existant, qu'il fallait comprendre avant de le modifier.
+	
+	Il n'existait pas de cahier des charges global. Les besoins étaient exprimés ticket par ticket par le gérant, avec un niveau de précision variable. Certains tickets décrivaient exactement le résultat attendu, comme celui sur l'état des contrats, qui fixait les valeurs possibles et leurs couleurs. D'autres posaient un problème et laissaient le choix de la solution. Pour ces derniers, une partie de mon travail a consisté à proposer une solution et à la faire valider avant de développer.
+	
+	\section{Planning et déroulement}
+	
+	Le stage ne suivait pas un planning établi à l'avance avec des jalons fixes. Les tickets étaient traités selon les priorités du gérant. Le déroulement peut néanmoins se découper en trois phases \acompleter{dates réelles de chaque phase}.
+	
+	La première phase a été consacrée à la prise en main. Il s'agissait d'installer mon environnement de développement, de comprendre l'organisation du dépôt et de découvrir le fonctionnement d'Odoo, que je ne connaissais pas \acompleter{à confirmer}. Les premiers tickets étaient volontairement simples, comme le masquage de champs inutiles dans les devis (ticket~43) ou l'obligation de renseigner un taux de TVA (ticket~57). Ils m'ont permis d'apprendre le mécanisme d'héritage des vues et des modèles sur des cas limités.
+	
+	La deuxième phase a porté sur des règles de gestion plus complexes, qui touchent plusieurs modules à la fois. C'est le cas de la fermeture automatique des opportunités à la confirmation d'un devis (ticket~101) ou de la cohérence entre les tâches terminées et facturables (ticket~152). Ces tickets demandaient de comprendre le fonctionnement interne d'Odoo, et pas seulement ses vues.
+	
+	La troisième phase a été marquée par un travail plus autonome, avec l'intégration et l'amélioration de modules de l'Odoo Community Association (OCA) et des tickets liés aux contrats et à la migration des données. C'est aussi pendant cette phase que j'ai commencé à fusionner moi-même certaines modifications après la revue de mon tuteur.
+	
+	\acompleter{ajouter éventuellement une frise ou un tableau avec les dates de début et de fin de quelques tickets marquants}
+	
+	Les tickets les plus difficiles ont été \acompleter{lesquels et pourquoi}. Les plus intéressants ont été ceux où il fallait choisir entre plusieurs solutions, comme le ticket~269, où le problème de départ a conduit à améliorer un module communautaire.
+	
+	\section{Contributions}
+	
+	J'ai traité vingt et un tickets pendant le stage \acompleter{nombre à mettre à jour en fin de stage}. La liste complète figure en annexe~\ref{an:tickets}. J'ai travaillé seul sur le développement de chaque ticket, avec l'appui de mon tuteur pour la revue de code et les questions techniques, et en échange constant avec le gérant pour préciser les besoins.
+	
+	Mes contributions sont de trois natures. La plupart sont des développements dans les modules spécifiques de BibLibre~: nouveaux champs, contrôles, automatisations et adaptations de l'interface. D'autres consistent à intégrer des modules existants de l'OCA, après avoir vérifié qu'ils répondaient au besoin et qu'ils étaient compatibles avec Odoo~18. Enfin, j'ai proposé à l'OCA une amélioration du module \texttt{filter\_multi\_user}, ce qui constitue une contribution à un projet libre utilisé bien au-delà de BibLibre.
+	
+	Tous ces développements sont des modifications fonctionnelles en usage, et non des maquettes ou des preuves de concept. Une fois validés par le gérant, ils sont intégrés à l'installation de l'entreprise \acompleter{préciser~: déjà en production, ou en attente de la bascule définitive vers Odoo~18~?}.
+	
+	\section{Outils et technologies}
+	
+	Odoo est écrit en Python pour la partie serveur et en JavaScript pour l'interface. Les données sont stockées dans une base PostgreSQL, à laquelle on accède par l'intermédiaire de l'ORM d'Odoo, une couche qui fait correspondre les tables de la base à des classes Python. Les écrans sont décrits par des vues en XML, et l'interface web repose sur OWL, le cadriciel JavaScript d'Odoo.
+	
+	Pour développer, j'utilisais l'éditeur Vim et je me connectais en SSH au serveur qui héberge mon environnement de test. Le code était versionné avec Git sur la forge interne de BibLibre, qui servait aussi au suivi des tickets et aux revues de code.
+	
+	La vérification des développements reposait sur trois niveaux~: mes propres tests manuels dans mon environnement, la revue de code par mon tuteur et la validation fonctionnelle par le gérant. Les modules ne disposaient pas de tests automatisés \acompleter{à confirmer}. Ce point est discuté dans la section suivante.
+	
+	\section{Prise de recul}
+	
+	L'intérêt de ce travail pour BibLibre est concret. Chaque ticket corrige une gêne ou un risque d'erreur repéré par un utilisateur, qu'il s'agisse d'une commande modifiée après confirmation, d'une tâche oubliée à la facturation ou d'une fiche contact surchargée. Pris ensemble, ces développements rendent Odoo~18 utilisable au quotidien et facilitent l'abandon de l'ancienne version.
+	
+	Ces adaptations ont cependant un coût de maintenance. Chaque champ ajouté et chaque méthode surchargée devront être vérifiés lors de la prochaine montée de version d'Odoo. C'est pourquoi j'ai cherché, quand c'était possible, à rester proche du comportement standard. J'ai réutilisé des mécanismes existants, comme l'archivage, plutôt que d'en créer de nouveaux, et j'ai préféré un module communautaire maintenu à un développement propre à BibLibre. Contribuer à l'OCA va dans le même sens, puisque l'amélioration est ensuite maintenue par la communauté et non par BibLibre seule.
+	
+	Deux améliorations me paraissent souhaitables pour la suite. La première serait d'écrire des tests automatisés pour les règles de gestion les plus sensibles, comme l'interdiction d'annuler une commande facturée. Ces tests permettraient de vérifier rapidement, lors d'une future migration, que ces règles fonctionnent toujours. La seconde serait de documenter, dans le dépôt, la raison d'être de chaque adaptation, pour qu'un futur développeur sache quels besoins elles couvrent.
+	
+	Les modifications réalisées concernent un outil interne et n'ont pas d'effet direct sur les données personnelles des usagers des bibliothèques. Elles touchent en revanche les données des clients de BibLibre, ce qui impose de soigner les droits d'accès, comme on le verra avec le ticket~269.
+	
+	Après cette vue d'ensemble de la mission, le chapitre suivant entre dans le détail des réalisations.
+	
+	% ===================== Partie 3 : réalisations (≈ 25 pages) ==========
+	\chapter{Réalisations}
+	\label{ch:realisations}
+	
+	Les vingt et un tickets traités pendant le stage ne sont pas présentés ici un par un. Ils sont regroupés en cinq thèmes, qui correspondent chacun à un besoin de BibLibre. Pour chaque thème, un ou deux tickets sont détaillés, avec le raisonnement suivi et les choix effectués. Les autres sont résumés plus brièvement.
+	
+	La première section rappelle les mécanismes d'Odoo sur lesquels reposent tous ces développements. Les sections suivantes traitent successivement du cycle de vente, du lien entre les ventes et la gestion de la relation client, du suivi des projets et des contrats, de l'adaptation de l'interface et enfin de l'utilisation des modules communautaires.
+	
+	\section{Principes de développement dans Odoo~18}
+	
+	Odoo repose sur un principe simple~: on ne modifie jamais le code d'origine. Toute adaptation passe par un module séparé qui hérite d'un élément existant et le complète. Ce principe permet de mettre à jour Odoo sans perdre les personnalisations, et de désactiver une adaptation en désinstallant simplement le module qui la contient.
+	
+	L'héritage s'applique d'abord aux modèles, c'est-à-dire aux classes Python qui décrivent les données. En déclarant une classe avec l'attribut \texttt{\_inherit}, on peut ajouter des champs à un modèle existant, comme le modèle des commandes \texttt{sale.order}, ou modifier le comportement de ses méthodes. La surcharge d'une méthode consiste à la redéfinir, en appelant le plus souvent la méthode d'origine avec \texttt{super()} pour ne pas perdre le comportement standard.
+	
+	L'héritage s'applique aussi aux vues, qui décrivent en XML la présentation des écrans. Une vue héritée désigne un élément de la vue d'origine par une expression XPath et indique ce qu'il faut en faire~: ajouter un champ avant ou après, le masquer, ou modifier l'un de ses attributs. Depuis la version~17, les conditions d'affichage s'écrivent directement dans les attributs \texttt{invisible} et \texttt{readonly}, sous la forme d'expressions Python, alors qu'Odoo~8 utilisait un attribut \texttt{attrs} plus lourd. J'ai souvent rencontré cette différence en comparant l'ancien et le nouveau comportement.
+	
+	Enfin, Odoo offre plusieurs moyens de garantir la cohérence des données. Une contrainte, déclarée avec le décorateur \texttt{@api.constrains}, est vérifiée à chaque enregistrement et bloque celui-ci en cas d'erreur. Une exception levée dans une méthode métier, comme \texttt{UserError}, interrompt l'action et affiche un message à l'utilisateur. Le choix entre un contrôle dans la vue et un contrôle côté serveur revient plusieurs fois dans ce chapitre~: le premier améliore l'ergonomie, mais seul le second protège réellement les données, car il s'applique aussi aux modifications faites par d'autres moyens que l'interface.
+	
+	\section{Fiabiliser le cycle devis, commande et facture}
+	
+	Le cycle de vente est au cœur de l'activité de BibLibre. Un devis est envoyé au client~; s'il est accepté, il est confirmé et devient une commande~; la commande est ensuite facturée, en une ou plusieurs fois. Odoo~18 laisse par défaut beaucoup de liberté à chaque étape. Plusieurs tickets ont consisté à restreindre cette liberté pour l'aligner sur les règles de l'entreprise.
+	
+	\subsection{Verrouiller une commande confirmée}
+	
+	Le ticket~276 part d'un constat simple. Dans Odoo~18, les lignes d'un devis restent modifiables après sa confirmation. Pour BibLibre, une commande confirmée représente un engagement envers le client~: les prestations, les quantités et les prix ne doivent plus changer. Certaines informations doivent pourtant rester modifiables pendant la vie de la commande, comme le chef de projet, l'assistant commercial, la référence du client ou les champs de l'onglet \enquote{Autres informations}.
+	
+	La difficulté tenait donc à cette distinction entre les lignes, figées, et l'en-tête, en partie modifiable. Odoo propose une option standard de verrouillage des commandes, mais elle bloque l'ensemble du document \acompleter{vérifier ce point et dire si cette option a été envisagée puis écartée}. J'ai donc choisi de rendre les lignes de commande en lecture seule dès que l'état de la commande indique qu'elle est confirmée, en laissant les autres champs accessibles.
+	
+	\acompleter{méthode retenue~: condition \texttt{readonly} dans la vue seulement, ou aussi contrôle côté serveur dans la méthode \texttt{write} des lignes~; si seule la vue a été modifiée, l'indiquer et le présenter comme une limite}
+	
+	Ce ticket montre qu'une règle métier simple à énoncer peut demander de bien comprendre la structure d'un document. Il illustre aussi le compromis entre protection et souplesse, puisque l'objectif n'était pas de tout bloquer mais de bloquer exactement ce qui engage l'entreprise.
+	
+	\subsection{Interdire l'annulation d'une commande facturée}
+	
+	Le ticket~80 traite d'un problème voisin. Odoo~18 permettait d'annuler une commande déjà facturée en partie. On obtenait alors des factures émises rattachées à une commande annulée, ce qui crée une incohérence entre les ventes et la comptabilité et fausse le suivi du chiffre d'affaires.
+	
+	Ici, un simple masquage du bouton \enquote{Annuler} n'aurait pas suffi, car une annulation peut être déclenchée autrement que par ce bouton. J'ai donc surchargé la méthode d'annulation du modèle des commandes, \texttt{action\_cancel}, pour qu'elle vérifie l'existence de factures avant d'appeler le comportement standard. Si la commande est déjà facturée, l'annulation est refusée et un message explique pourquoi à l'utilisateur. L'extrait~\ref{lst:annulation} présente le principe de cette surcharge.
+	
+	\begin{lstlisting}[language=Python, caption={Principe du blocage de l'annulation d'une commande facturée (version simplifiée)}, label={lst:annulation}]
+		from odoo import _, models
+		from odoo.exceptions import UserError
+		
+		
+		class SaleOrder(models.Model):
+		_inherit = "sale.order"
+		
+		def action_cancel(self):
+		for order in self:
+		# Factures liées à la commande, hors factures annulées
+		factures = order.invoice_ids.filtered(
+		lambda f: f.state != "cancel")
+		if factures:
+		raise UserError(_(
+		"La commande %s a déjà été facturée et ne peut "
+		"pas être annulée.", order.name))
+		return super().action_cancel()
+	\end{lstlisting}
+	
+	\acompleter{remplacer l'extrait par le code réellement livré, et préciser le critère retenu~: une facture en brouillon suffit-elle à bloquer l'annulation, ou seulement une facture validée~?}
+	
+	Ce choix d'un contrôle côté serveur rend la règle indépendante de l'interface. Il a un coût limité, puisque la méthode d'origine est toujours appelée lorsque l'annulation est autorisée.
+	
+	\subsection{Autres contrôles du cycle de vente}
+	
+	Plusieurs tickets plus courts complètent ces deux règles.
+	
+	Le ticket~57 rend obligatoire un taux de TVA sur chaque ligne de devis. Le taux proposé par défaut reste modifiable, car certaines prestations l'exigent, mais la zone ne peut plus être vide. Le contrôle a été placé dans une contrainte sur le modèle des lignes, qui exclut les lignes de section et de note, celles-ci ne portant pas de montant \acompleter{confirmer la méthode retenue}.
+	
+	Le ticket~272 donne la valeur \enquote{Vente} par défaut au champ qui distingue les devis de vente des devis de maintenance. Le cas le plus fréquent est ainsi prérempli, et aucun devis n'est plus enregistré sans type, ce qui fiabilise les analyses qui séparent ces deux activités \acompleter{les anciens devis sans type ont-ils été mis à jour~?}.
+	
+	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle.
+	
+	Le ticket~301, enfin, corrige une confusion héritée d'Odoo~8. L'ancienne installation stockait la description de la prestation rédigée par BibLibre dans le champ \texttt{client\_order\_ref}, alors que ce champ standard est prévu pour la référence propre au client, comme le numéro de son bon de commande. J'ai créé un champ \texttt{description} sur les devis, adapté la reprise des données pour placer chaque information dans le bon champ, puis fait en sorte que la facture reprenne à la fois la référence du client et la description. Ce ticket relève autant de la migration que des règles de vente, puisqu'il remet les données en accord avec le sens standard des champs d'Odoo~18 \acompleter{comment la reprise des données a été réalisée~: script, outil de migration, requête SQL}.
+	
+	\section{Relier les ventes et la gestion de la relation client}
+	
+	Dans Odoo, les opportunités commerciales sont suivies dans le module CRM, et les devis dans le module Ventes. Un devis peut être rattaché à une opportunité, mais les deux modules évoluent de façon indépendante. Ce cloisonnement crée des incohérences que le ticket~101 visait à supprimer.
+	
+	\subsection{Fermer l'opportunité à la confirmation d'un devis}
+	
+	Lorsqu'un devis était confirmé, l'opportunité à laquelle il était rattaché restait ouverte. Il fallait la marquer comme gagnée à la main, puis traiter un par un les autres devis de la même opportunité, devenus sans objet. En pratique, ces opérations étaient souvent oubliées, et le CRM ne reflétait plus la situation commerciale réelle.
+	
+	L'automatisation demandée devait pourtant tenir compte de plusieurs situations. J'ai distingué trois cas au moment de la confirmation~:
+	\begin{itemize}
+		\item si le devis n'est rattaché à aucune opportunité, rien ne change~;
+		\item si l'opportunité ne compte qu'un seul devis, elle est marquée comme gagnée et fermée automatiquement~;
+		\item si l'opportunité compte plusieurs devis, une fenêtre demande à l'utilisateur ce qu'il souhaite faire.
+	\end{itemize}
+	
+	Dans le dernier cas, la fenêtre propose par défaut de marquer l'opportunité comme gagnée et de clôturer les autres devis en choisissant un motif. Elle permet aussi de laisser l'opportunité ouverte, par exemple lorsque plusieurs devis correspondent à des prestations distinctes que le client pourrait accepter séparément.
+	
+	Techniquement, ce ticket combine deux éléments. Le premier est une surcharge de la méthode de confirmation des devis, \texttt{action\_confirm}, qui détermine le cas rencontré. Le second est un assistant, c'est-à-dire un modèle temporaire (\texttt{TransientModel}) associé à une vue et à une action, qui affiche la fenêtre de choix et applique la décision de l'utilisateur. Les données d'un assistant ne sont pas conservées durablement, ce qui convient à une fenêtre qui ne sert qu'au moment de la confirmation.
+	
+	L'automatisation complète aurait été plus simple à développer, mais elle aurait pu fermer à tort des devis encore valables. L'assistant laisse la décision à l'utilisateur dans le seul cas ambigu, sans lui imposer d'action dans les cas simples. Les motifs saisis lors de la clôture des autres devis alimentent en outre les statistiques sur les affaires perdues, ce qui rejoint le ticket~280 sur les motifs d'annulation \acompleter{ajustements demandés dans les quatre commentaires du ticket et difficultés rencontrées}.
+	
+	\subsection{Adapter le planning prévisionnel des opportunités}
+	
+	Le ticket~282 est plus modeste mais relève du même objectif. Le module spécifique \texttt{abi\_crm\_additions} ajoute aux opportunités des champs utilisés pour prévoir la charge de travail. Deux de ces champs portaient des libellés centrés sur la signature du contrat, alors que l'information utile pour planifier est la date de démarrage souhaitée du projet. J'ai donc renommé \enquote{Date signature} en \enquote{Date de lancement souhaité} et \enquote{Niveau de certitude de signature} en \enquote{Niveau de certitude lancement} \acompleter{libellé seul, ou aussi nom technique du champ avec reprise des données}. Ce changement paraît mineur, mais un libellé ambigu conduit les utilisateurs à saisir une information différente de celle attendue, et donc à fausser le planning.
+	
+	\section{Suivre les projets et les contrats}
+	
+	Une fois une commande confirmée, BibLibre réalise la prestation sous forme de projet, découpé en tâches, ou l'inscrit dans un contrat de maintenance renouvelé chaque année. Ces deux objets conditionnent la facturation. Les tickets de ce thème visent à ce que leur état reste cohérent et lisible.
+	
+	\subsection{Cohérence entre tâches terminées et facturables}
+	
+	Le ticket~152 est celui dont le besoin a le plus évolué avant le développement. Dans Odoo, une tâche peut être marquée \enquote{Terminée} et \enquote{Facturable}, deux indicateurs indépendants. Une tâche pouvait donc être facturable sans être terminée, ce qui revient à facturer un travail inachevé.
+	
+	La solution n'allait pas de soi, car les utilisateurs n'étaient pas d'accord entre eux. Certains voulaient garder deux indicateurs distincts, notamment pour laisser un délai entre la fin d'une tâche et sa facturation. D'autres souhaitaient qu'une tâche terminée devienne automatiquement facturable. La question a été tranchée par le groupe de travail \enquote{Projet} de l'entreprise, qui a retenu une règle asymétrique~:
+	\begin{itemize}
+		\item cocher \enquote{Facturable} sur une tâche non terminée la marque automatiquement comme terminée~;
+		\item cocher \enquote{Terminée} ne modifie pas l'indicateur \enquote{Facturable}~;
+		\item décocher \enquote{Facturable} laisse la tâche terminée.
+	\end{itemize}
+	
+	Cette règle rend impossible la facturation d'une tâche inachevée, tout en conservant la souplesse demandée par une partie des utilisateurs. Elle a été mise en œuvre \acompleter{dans l'interface avec un \texttt{onchange}, côté serveur dans la méthode \texttt{write}, ou les deux~; si les deux, expliquer pourquoi}. Ce ticket m'a surtout appris qu'un développement peut dépendre d'une décision collective, et qu'il vaut mieux attendre cette décision que d'imposer une solution technique à un désaccord fonctionnel.
+	
+	\subsection{Clôture d'un projet}
+	
+	Le ticket~198 prolonge cette logique à l'échelle du projet. Lorsqu'un projet était marqué comme terminé, ses tâches gardaient leur état, et il fallait les clôturer une par une. J'ai automatisé ce passage~: lorsqu'un projet devient terminé, toutes ses tâches passent à l'état terminé et sont marquées comme facturables. Le chef de projet gagne du temps et aucune tâche achevée n'échappe à la facturation \acompleter{déclencheur exact~: changement d'étape, case à cocher ou bouton}.
+	
+	\subsection{État et lisibilité des contrats}
+	
+	Deux tickets concernent les contrats clients. Le ticket~197 a introduit un champ \enquote{État du contrat}, avec trois valeurs~: \enquote{Attente retour client}, \enquote{Actif} et \enquote{Inactif}. Cet état apparaît dans la liste des contrats et en haut de chaque fiche, avec un code couleur~: vert pour un contrat actif, orange pour un contrat en attente et gris pour un contrat inactif. Le cahier des charges était ici très précis, et le travail a surtout consisté à reproduire fidèlement la présentation demandée avec les outils d'affichage d'Odoo \acompleter{valeur par défaut et traitement des contrats existants}.
+	
+	Le ticket~270 répond à un problème de lecture. Certains clients de longue date ont accumulé de nombreuses lignes de contrat, et les lignes inactives apparaissaient en premier. Il fallait faire défiler toute la liste pour trouver les lignes en cours. J'ai trié les lignes par date de début décroissante, affiché par défaut les seules lignes actives et ajouté un bouton permettant d'afficher aussi les lignes inactives \acompleter{réalisation du bouton~: dans la vue XML ou par un composant OWL}.
+	
+	\subsection{Description des projets dans les vues de synthèse}
+	
+	Le ticket~263 illustre une difficulté propre à la migration. Sous Odoo~8, la description d'un projet tenait sur une ligne et s'affichait facilement dans les listes. Sous Odoo~18, c'est un texte enrichi au format HTML, sur plusieurs lignes, qui ne peut pas être affiché tel quel dans une colonne ou sur une carte de la vue kanban. J'ai créé un champ calculé qui extrait la première ligne de la description en retirant les balises HTML, puis je l'ai ajouté à la vue liste et aux cartes de la vue kanban. Les utilisateurs retrouvent ainsi l'information qu'ils avaient sous Odoo~8 \acompleter{champ stocké ou non, outil utilisé pour retirer le HTML}.
+	
+	\section{Adapter l'interface au métier de BibLibre}
+	
+	Odoo est conçu pour tout type d'entreprise, et ses écrans comportent de nombreux champs liés à l'achat, au stock, à la livraison ou au paiement en ligne. BibLibre vend des prestations de service et n'utilise aucune de ces fonctions. Plusieurs tickets ont donc consisté à alléger l'interface.
+	
+	Le ticket~43 masque dans les devis et les commandes les champs de signature et de paiement en ligne, ainsi que toute la zone consacrée à la livraison. Le ticket~195 adapte la fiche contact selon qu'il s'agit d'une société ou d'un particulier. Pour une société, les éléments liés aux achats, aux comptes bancaires et à l'automatisation de la facturation sont masqués. Pour un particulier, cinq onglets et le numéro de TVA disparaissent. Ces masquages reposent sur des conditions portant sur le champ \texttt{is\_company}.
+	
+	La principale difficulté de ces tickets n'était pas l'écriture des conditions, mais le repérage des éléments à masquer. Un même formulaire est construit par plusieurs modules, comme Ventes, Achats et Facturation, qui ajoutent chacun leurs champs par héritage. Pour masquer un champ, il faut retrouver la vue qui l'ajoute et la cibler avec une expression XPath qui reste valable même si l'ordre d'installation des modules change \acompleter{exemple concret d'un élément difficile à cibler}.
+	
+	D'autres tickets enrichissent au contraire l'affichage. Le ticket~194 ajoute à la liste des contacts leur nature, leur rôle auprès de BibLibre et leur poste, et affiche en italique les lignes des particuliers pour les distinguer des sociétés. Le ticket~192 ajoute sur la fiche d'un contact un bouton indiquant le nombre de projets qui lui sont liés. Un clic ouvre la liste de ces projets, déjà filtrée, ce qui évite de passer par le module Projets et de filtrer à la main.
+	
+	\acompleter{insérer une capture d'écran avant et après pour l'un de ces tickets, par exemple la fiche contact (cf. figure)}
+	
+	Pris séparément, ces tickets sont simples. Ensemble, ils changent sensiblement l'expérience des utilisateurs, qui retrouvent des écrans centrés sur leur activité réelle.
+	
+	\section{S'appuyer sur la communauté OCA et y contribuer}
+	
+	L'Odoo Community Association (OCA) est une association qui développe et maintient des centaines de modules libres pour Odoo, organisés par domaine dans des dépôts publics. Pour une entreprise comme BibLibre, attachée au logiciel libre, réutiliser ces modules est souvent préférable à un développement spécifique~: le code est déjà testé par d'autres utilisateurs et sera porté par la communauté vers les futures versions d'Odoo.
+	
+	\subsection{Réutiliser plutôt que développer}
+	
+	Le ticket~286 en donne un exemple. Les utilisateurs souhaitaient voir, dans la liste des commandes, le montant déjà facturé et le montant restant à facturer. Plutôt que de développer ces calculs, nous avons choisi d'installer le module \texttt{sale\_order\_invoice\_amount}, issu du dépôt \texttt{sale-workflow} de l'OCA, qui fournit exactement ces deux champs. Mon travail a consisté à vérifier sa compatibilité avec Odoo~18, à l'intégrer à l'installation de BibLibre et à afficher les nouvelles colonnes \acompleter{méthode d'intégration~: sous-module Git, liste de dépendances, chemin des modules}.
+	
+	Le ticket~120 relevait de la même démarche, avec l'étude d'un module d'annonces \acompleter{nom et origine du module, besoin auquel il devait répondre, conclusion de l'étude}.
+	
+	\subsection{Du module installé à la contribution amont}
+	
+	Les tickets~118 et~269 montrent comment un simple besoin d'installation peut mener à une contribution. Dans Odoo~18, un filtre de recherche enregistré est soit personnel, soit partagé avec tous les utilisateurs. Le module \texttt{filter\_multi\_user} de l'OCA permet de le partager avec quelques personnes seulement, ce qui intéressait BibLibre pour que chaque équipe dispose de ses propres filtres sans encombrer ceux des autres.
+	
+	Le ticket~118 a consisté à installer ce module et à étudier ses limites. Le choix des destinataires d'un filtre passait par un menu technique réservé aux administrateurs, ce qui le rendait peu utilisable au quotidien \acompleter{résultat de l'étude d'amélioration ergonomique}.
+	
+	Le ticket~269 est apparu ensuite. Un utilisateur sans droits d'administration ne pouvait pas enregistrer de filtre partagé et obtenait un message d'erreur. Le gérant avait formulé deux hypothèses~: soit il manquait une permission à attribuer, soit le module exigeait à tort une permission particulière et devait être corrigé. \acompleter{cause exacte identifiée et démarche suivie pour la trouver~: droits d'accès du modèle, règles d'enregistrement, groupes}.
+	
+	\acompleter{modification apportée au module}
+	
+	Plutôt que de garder cette correction dans les modules propres à BibLibre, je l'ai proposée à l'OCA sous la forme d'une demande de fusion sur le dépôt du module \acompleter{lien, dépôt concerné, statut de la demande et retours des relecteurs}. Cette démarche a deux avantages. Le correctif profite à tous les utilisateurs du module, et BibLibre n'a pas à le maintenir seule lors des prochaines versions. Elle m'a aussi confronté à des exigences plus strictes que celles d'un dépôt interne~: règles de style de l'OCA, vérifications automatiques et relecture par des développeurs extérieurs à l'entreprise \acompleter{à adapter selon ce qui s'est réellement passé}.
+	
+	Ce ticket est celui qui illustre le mieux la culture de BibLibre. Une entreprise qui vit du logiciel libre a tout intérêt à corriger les problèmes à la source plutôt qu'à les contourner chez elle.
+	
+	\section*{Bilan des réalisations}
+	
+	Ces cinq thèmes ont en commun une même démarche~: partir d'un besoin exprimé par un utilisateur, chercher d'abord une solution dans les mécanismes existants d'Odoo ou de la communauté, et ne développer que ce qui manque. Les règles de gestion ont été placées autant que possible côté serveur, pour protéger réellement les données, tandis que les adaptations d'interface ont visé à rapprocher Odoo~18 du métier de BibLibre. La conclusion revient sur ce que ce travail apporte à l'entreprise et sur ce qu'il m'a apporté.
+	
+	% ===================== Conclusion (1 à 2 pages) =====================
+	\chapter*{Conclusion}
+	\addcontentsline{toc}{chapter}{Conclusion}
+	\markboth{Conclusion}{}
+	
+	Ce stage s'est déroulé chez BibLibre, une entreprise de services spécialisée dans les logiciels libres pour les bibliothèques, au moment où elle faisait passer son outil de gestion d'Odoo~8 à Odoo~18. Ma mission consistait à adapter cette nouvelle version aux processus de l'entreprise, à partir des demandes de son gérant. Les vingt et un tickets traités ont permis de fiabiliser le cycle de vente, de relier les ventes à la gestion de la relation client, de rendre plus cohérent le suivi des projets et des contrats et d'alléger l'interface. Plusieurs besoins ont été couverts par des modules de l'OCA, et l'un d'eux a donné lieu à une contribution à cette communauté.
+	
+	Ce travail ouvre plusieurs perspectives. À court terme, \acompleter{tickets en cours ou restant à traiter d'ici la fin du stage, et date de bascule définitive vers Odoo~18}. À plus long terme, l'écriture de tests automatisés pour les règles de gestion les plus sensibles et la documentation des adaptations faciliteraient la prochaine montée de version.
+	
+	\acompleter{points positifs du stage~: par exemple l'autonomie progressive, le contact direct avec l'utilisateur final, la découverte du travail en communauté libre}
+	
+	\acompleter{points négatifs ou difficultés~: par exemple la prise en main d'Odoo, la compréhension d'un existant peu documenté, l'absence de tests automatisés}
+	
+	\acompleter{place du stage dans le parcours GI et le projet professionnel~: ce que le stage confirme ou change dans le choix de filière et les objectifs après l'UTC}
+	
+	
+	% ===================== Pages finales ==================================
+	% ===================== Bibliographie ================================
+	% Pages web : toujours indiquer la date de consultation.
+	\begin{thebibliography}{9}
+		\addcontentsline{toc}{chapter}{Bibliographie}
+		
+		\bibitem{wikikoha}
+		Koha Community, \emph{BibLibre}, wiki de la communauté Koha.
+		\url{https://wiki.koha-community.org/wiki/BibLibre}, consulté le 2~décembre~2026.
+		
+		\bibitem{drupalbiblibre}
+		BibLibre, \emph{Open Source Software for Libraries}, page de présentation sur drupal.org.
+		\url{https://www.drupal.org/biblibre}, consulté le 2~décembre~2026.
+		
+		\bibitem{librarytech}
+		BibLibre, \emph{BibLibre announce three French University libraries select Koha}, communiqué de presse du 24~septembre~2008, Library Technology Guides.
+		\url{https://librarytechnology.org/document/13543}, consulté le 2~décembre~2026.
+		
+		\bibitem{livreshebdo}
+		Livres Hebdo, \emph{Logiciels pour bibliothèques 2014~: nouveaux acteurs, nouvelles solutions}.
+		\url{https://www.livreshebdo.fr/article/logiciels-pour-bibliotheques-2014-nouveaux-acteurs-nouvelles-solutions}, consulté le 2~décembre~2026.
+		
+		\bibitem{odoodoc}
+		Odoo~S.A., \emph{Odoo 18.0 Developer Documentation}.
+		\url{https://www.odoo.com/documentation/18.0/developer.html}, consulté le \acompleter{date}.
+		
+		\bibitem{oca}
+		Odoo Community Association, \emph{site officiel}.
+		\url{https://odoo-community.org}, consulté le \acompleter{date}.
+		
+	\end{thebibliography}
+	
+	% ===================== Glossaire ====================================
+	\chapter*{Glossaire}
+	\addcontentsline{toc}{chapter}{Glossaire}
+	\markboth{Glossaire}{}
+	
+	\begin{description}[style=nextline]
+		\item[CRM] \emph{Customer Relationship Management}, gestion de la relation client.
+		\item[ERP] \emph{Enterprise Resource Planning}, progiciel de gestion intégré.
+		\item[OCA] \emph{Odoo Community Association}, association qui maintient des modules libres pour Odoo.
+		\item[ORM] \emph{Object-Relational Mapping}, couche qui associe les objets Python aux tables de la base de données.
+		\item[OWL] \emph{Odoo Web Library}, cadriciel JavaScript de l'interface d'Odoo.
+		\item[Kanban] Vue d'Odoo qui présente les enregistrements sous forme de cartes réparties en colonnes.
+		\item[Pull request] Demande de fusion~: proposition de modifications du code, soumise à relecture avant intégration.
+		\item[SIGB] Système intégré de gestion de bibliothèque.
+		\item[XPath] Langage de sélection de nœuds XML, utilisé pour hériter des vues Odoo.
+	\end{description}
+	
+	
+	% Table des matières détaillée en fin de document (consigne « Sommaire »)
+	\begingroup
+	\setcounter{tocdepth}{2}
+	\tableofcontents
+	\endgroup
+	\listoffigures
+	
+	\appendix
+	% ===================== Annexes ======================================
+	% Chaque annexe doit être citée dans le corps du texte.
+	\chapter{Liste des tickets traités}
+	\label{an:tickets}
+	
+	\begin{longtable}{@{}r p{6cm} p{6.5cm}@{}}
+		\toprule
+		\textbf{N\textsuperscript{o}} & \textbf{Intitulé} & \textbf{Nature du travail} \\
+		\midrule
+		\endhead
+		43  & Devis et commande : champs à cacher           & Ergonomie, masquage de champs \\
+		57  & Taux de taxe obligatoire dans les devis        & Contrôle de saisie \\
+		80  & Annulation d'une commande partiellement facturée & Contrôle de cohérence \\
+		101 & Confirmation du devis : fermer l'opportunité   & Automatisation et assistant \\
+		118 & Installer filter\_multi\_user                  & Intégration d'un module OCA \\
+		120 & Étude d'un module d'annonces                   & Étude et intégration \\
+		152 & Tâches terminées et facturables                & Règle de gestion \\
+		192 & Projets liés à un contact                      & Bouton intelligent \\
+		194 & Liste des contacts : ajout de champs           & Affichage \\
+		195 & Fiche contact : ergonomie                      & Affichage conditionnel \\
+		197 & Champ \enquote{état du contrat}                & Nouveau champ, code couleur \\
+		198 & Projet terminé, tâches terminées               & Automatisation \\
+		263 & Description des projets en liste et kanban     & Champ calculé, vues \\
+		269 & Module filter\_multi\_user : filtre partagé    & Droits, contribution à l'OCA \\
+		270 & Contrats : lignes peu lisibles                 & Tri et filtre \\
+		272 & Type de devis par défaut                       & Valeur par défaut \\
+		276 & Commande non modifiable                        & Lecture seule selon l'état \\
+		280 & Désactiver les motifs d'annulation             & Archivage \\
+		282 & Opportunités : planning prévisionnel           & Libellés de champs \\
+		286 & Module à ajouter à l'installation              & Intégration d'un module OCA \\
+		301 & Description et référence client               & Nouveau champ, migration \\
+		\bottomrule
+	\end{longtable}
+	
+	
+\end{document}
