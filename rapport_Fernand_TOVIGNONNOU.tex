@@ -56,7 +56,13 @@
 % ---------- En-têtes et pieds de page --------------------------------
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\leftmark}
+\setlength{\headheight}{14pt}  % supprime l'avertissement « \headheight is too small »
+% En-tête de gauche : « numéro. titre » en casse normale (pas de capitales).
+% Pour les chapitres au titre long, le titre est remplacé dans l'en-tête par
+% une forme courte grâce à \chaptermark{...} placé juste après \chapter{...},
+% sinon il chevauche l'en-tête de droite.
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.~#1}{}}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
 \fancyhead[R]{\small Rapport de stage GI03}
 \fancyfoot[C]{\thepage}
 
@@ -115,9 +121,9 @@
 	% ===================== Remerciements (facultatif, sobre) =============
 	\chapter*{Remerciements}
 	
-	Je remercie M.~Arthur \textsc{Suzuki}, mon tuteur, pour sa disponibilité et pour la rigueur de ses relectures de code. Ses remarques m'ont appris à écrire un code plus propre et à mieux connaître les conventions d'Odoo.
+	Je remercie M.~Arthur \textsc{Suzuki}, mon tuteur, pour sa disponibilité et pour la rigueur de ses relectures de code. Ses remarques m'ont appris à écrire un code plus propre et à mieux connaître les conventions d'Odoo. Il m'a également formé à l'utilisation de Git et au travail collaboratif sur une forge logicielle, des demandes de fusion jusqu'aux revues de code. Au-delà de la technique, ses conseils m'ont aidé à adopter une posture professionnelle et à trouver ma place au sein de l'équipe.
 	
-	Je remercie M.~Paul \textsc{Poulain}, gérant de BibLibre, de m'avoir accueilli dans son entreprise et confié l'évolution d'un outil qu'il utilise chaque jour. La précision de ses demandes et de ses retours de test m'a beaucoup aidé à comprendre les besoins réels derrière chaque ticket.
+	Je remercie M.~Paul \textsc{Poulain}, gérant de BibLibre, de m'avoir accueilli dans son entreprise et confié l'évolution d'un outil qu'il utilise chaque jour. Sa maîtrise des processus de gestion de l'entreprise, de la vente à la facturation en passant par le suivi des projets et des contrats, m'a permis de comprendre la logique métier derrière chaque ticket. La précision de ses demandes et de ses retours de test m'a guidé tout au long du stage.
 	
 	Je remercie également l'ensemble des salariés de BibLibre pour leur accueil, ainsi que M.~Ahmed \textsc{Lounis}, mon suiveur à l'Université de technologie de Compiègne, pour le suivi de ce stage.
 	\clearpage
@@ -127,13 +133,13 @@
 	
 	Ce rapport présente mon stage d'assistant ingénieur effectué chez BibLibre, une société marseillaise spécialisée dans les logiciels libres pour les bibliothèques, du 17~septembre~2026 au 5~février~2027. BibLibre gère ses devis, ses commandes, ses contrats, ses factures et ses projets avec l'ERP libre Odoo, qu'elle fait passer de la version~8 à la version~18. Ma mission consistait à adapter cette nouvelle version aux processus de l'entreprise, à partir de tickets rédigés par le gérant.
 	
-	J'ai traité vingt et un tickets. Ils portent sur la fiabilité du cycle de vente (verrouillage des commandes confirmées, contrôles de cohérence avec la facturation), sur le lien entre les ventes et la gestion de la relation client, sur le suivi des projets et des contrats et sur l'ergonomie de l'interface. J'ai aussi intégré plusieurs modules de l'Odoo Community Association et proposé une amélioration de l'un d'eux à cette communauté. Chaque développement est passé par une revue de code puis par une validation fonctionnelle.
+	J'ai traité environ vingt tickets. Ils portent sur la fiabilité du cycle de vente (verrouillage des commandes confirmées, contrôles de cohérence avec la facturation), sur le lien entre les ventes et la gestion de la relation client, sur le suivi des projets et des contrats et sur l'ergonomie de l'interface. J'ai aussi intégré plusieurs modules de l'Odoo Community Association et proposé une amélioration de l'un d'eux à cette communauté. Chaque développement est passé par une revue de code puis par une validation fonctionnelle.
 	
 	Après une présentation de BibLibre et de son équipe, le document décrit la mission et son organisation, puis détaille les principales réalisations avant de dresser un bilan.
 	
 	\section*{Abstract}
 	
-	This report describes my engineering internship at BibLibre, a company based in Marseille that provides open source software and services to libraries. BibLibre runs its sales, contracts, invoicing and projects on the open source ERP Odoo and is migrating from version~8 to version~18. My task was to adapt Odoo~18 to the company's business processes, based on tickets written by its manager. I handled twenty-one tickets covering the reliability of the sales cycle, the link between sales and CRM, project and contract tracking, and user interface improvements. I also integrated several modules from the Odoo Community Association and submitted an improvement to one of them. Every change went through code review and functional testing.
+	This report describes my engineering internship at BibLibre, a company based in Marseille that provides open source software and services to libraries. BibLibre runs its sales, contracts, invoicing and projects on the open source ERP Odoo and is migrating from version~8 to version~18. My task was to adapt Odoo~18 to the company's business processes, based on tickets written by its manager. I handled about twenty tickets covering the reliability of the sales cycle, the link between sales and CRM, project and contract tracking, and user interface improvements. I also integrated several modules from the Odoo Community Association and submitted an improvement to one of them. Every change went through code review and functional testing.
 	\clearpage
 	
 	
@@ -164,6 +170,7 @@
 	
 	% ===================== Partie 1 : entreprise et équipe (≈ 6 pages) ===
 	\chapter{BibLibre, prestataire de logiciels libres pour les bibliothèques}
+	\chaptermark{BibLibre, prestataire de logiciels libres} % forme courte pour l'en-tête
 	\label{ch:biblibre}
 	
 	Avant de présenter ma mission, il est utile de comprendre ce que fait BibLibre et pourquoi un outil de gestion comme Odoo compte autant pour elle. Ce chapitre retrace l'histoire et le métier de l'entreprise, la situe dans son marché, puis décrit l'équipe qui m'a accueilli et sa façon de travailler.
@@ -201,16 +208,17 @@
 	Cet outil est au cœur du fonctionnement de l'entreprise. C'est là que sont préparés les devis, suivis les contrats de maintenance, facturées les prestations et planifiés les projets. Une erreur dans Odoo peut se traduire par une prestation oubliée à la facturation ou par un engagement mal suivi auprès d'un client. Les évolutions sur lesquelles j'ai travaillé ont donc un effet direct sur la gestion quotidienne de l'entreprise, même si elles ne sont jamais visibles par les bibliothèques clientes.
 	
 	\section{Équipe d'accueil et méthodes de travail}
+	\label{sec:equipe}
 	
 	J'ai travaillé au sein d'une petite équipe consacrée à l'installation Odoo de BibLibre. Trois personnes interviennent sur chaque évolution.
 	
-	Paul Poulain, gérant de l'entreprise, est à la fois le donneur d'ordre et l'un des principaux utilisateurs de l'outil. C'est lui qui rédige les tickets, avec une description du problème, souvent une capture d'écran et parfois une liste précise de ce qui est attendu. Arthur Suzuki, développeur et tuteur de mon stage, relit le code de chaque modification avant son intégration. J'étais quant à moi chargé de l'analyse et du développement.
+	Paul Poulain, gérant de l'entreprise, est à la fois le donneur d'ordre et l'un des principaux utilisateurs de l'outil. C'est lui qui rédige les tickets, avec une description du problème, souvent une capture d'écran et parfois une liste précise de ce qui est attendu. J'étais chargé de l'analyse et du développement. Arthur Suzuki, développeur et tuteur de mon stage, relit ensuite le code de chaque modification, vérifie qu'elle fonctionne et y apporte des corrections si nécessaire. Le gérant teste à son tour le résultat, et c'est seulement après sa validation que le ticket est fermé.
 	
-	Les échanges passent par la forge logicielle interne de l'entreprise, \texttt{git.biblibre.com}, qui héberge le dépôt \texttt{odoo\_addons\_abi} \acompleter{nom de l'outil de forge, par exemple Gitea ou GitLab}. Ce dépôt rassemble les modules spécifiques à BibLibre. Chaque demande y est un ticket, et la discussion qui suit dans les commentaires permet de préciser le besoin, de proposer une solution ou de signaler un problème lors des tests.
+	Les échanges passent par la forge logicielle interne de l'entreprise, une instance de Gitea accessible à l'adresse \texttt{git.biblibre.com}, qui héberge le dépôt \texttt{odoo\_addons\_abi}. Ce dépôt rassemble les modules spécifiques à BibLibre. Chaque demande y est un ticket, et la discussion qui suit dans les commentaires permet de préciser le besoin, de proposer une solution ou de signaler un problème lors des tests.
 	
 	Chaque personne dispose de son propre environnement Odoo, distinct de l'installation utilisée au quotidien. Je développais et testais dans le mien, et le gérant validait dans le sien. Cette séparation évite de tester directement sur les données réelles de l'entreprise.
 	
-	Le traitement d'un ticket suit toujours le même cycle, représenté sur la figure~\ref{fig:cycle}. Une fois le développement terminé, je proposais mes modifications sous la forme d'une demande de fusion (\emph{pull request}). Arthur Suzuki en faisait la revue et demandait des corrections si nécessaire. Après sa validation, la modification était fusionnée dans la branche principale, par lui ou parfois par moi. J'ajoutais alors au ticket l'étiquette \enquote{à valider}, qui signalait au gérant que la fonctionnalité était prête à être testée. Il vérifiait son fonctionnement dans son environnement et fermait le ticket si le résultat lui convenait.
+	Le traitement d'un ticket suit toujours le même cycle, représenté sur la figure~\ref{fig:cycle}. Une fois le développement terminé, je proposais mes modifications sous la forme d'une demande de fusion (\emph{pull request}). Arthur Suzuki relisait le code, testait la modification et la corrigeait si nécessaire. Après sa validation, la modification était fusionnée dans la branche principale, par lui ou parfois par moi. J'ajoutais alors au ticket l'étiquette \enquote{à valider}, qui signalait au gérant que la fonctionnalité était prête à être testée. Il vérifiait son fonctionnement dans son environnement et fermait le ticket si le résultat lui convenait.
 	
 	\begin{figure}[htbp]
 		\centering
@@ -221,7 +229,7 @@
 			fleche/.style={-{Stealth}, thick}]
 			\node[etape, fill=blue!10]  (ticket) {Ouverture du ticket\\(gérant)};
 			\node[etape, right=of ticket] (dev) {Développement et tests\\(stagiaire)};
-			\node[etape, right=of dev, fill=orange!15] (revue) {Revue de code\\(tuteur)};
+			\node[etape, right=of dev, fill=orange!15] (revue) {Revue, tests\\et corrections (tuteur)};
 			\node[etape, below=of revue] (merge) {Fusion et étiquette\\\enquote{à valider}};
 			\node[etape, left=of merge, fill=orange!15] (recette) {Validation fonctionnelle\\(gérant)};
 			\node[etape, left=of recette, fill=green!15] (ferme) {Ticket fermé};
@@ -236,12 +244,13 @@
 		\label{fig:cycle}
 	\end{figure}
 	
-	Ce fonctionnement repose sur une double validation. La revue de code contrôle la qualité technique de la modification. La validation par le gérant vérifie qu'elle répond bien au besoin exprimé. Il ne s'agit pas d'une méthode agile formalisée, avec des itérations et des réunions planifiées, mais d'un flux continu de demandes traitées par ordre de priorité, qui convient bien à une équipe de cette taille \acompleter{préciser comment les priorités étaient fixées, et s'il existait des points réguliers avec le tuteur}.
+	Ce fonctionnement repose sur une double validation. La revue et les tests du tuteur contrôlent la qualité technique de la modification. La validation par le gérant vérifie qu'elle répond bien au besoin exprimé. Les demandes arrivent en flux continu et sont traitées par ordre de priorité, sans les itérations fixes d'une méthode agile formalisée. Une réunion hebdomadaire, chaque lundi à 15~h~30, donne toutefois un rythme régulier à ce travail. Chacun y présente ce qu'il a réalisé sur Odoo pendant la semaine et partage les éventuelles nouveautés. C'est aussi à ce moment que le gérant annonce les priorités, lorsqu'il y en a de nouvelles.
 	
 	Ce premier chapitre a montré que BibLibre est une entreprise de services dont l'activité repose sur des contrats et des projets suivis dans Odoo. Le chapitre suivant présente la mission qui m'a été confiée dans ce cadre.
 	
 	% ===================== Partie 2 : la mission (≈ 6 pages) =============
 	\chapter{Mission~: adapter Odoo~18 aux processus de BibLibre}
+	\chaptermark{Mission~: adapter Odoo~18} % forme courte pour l'en-tête
 	\label{ch:mission}
 	
 	Ce chapitre précise le sujet du stage et le contexte de la migration, puis retrace le déroulement de la mission. Il présente ensuite mes contributions et les outils utilisés, avant une première prise de recul sur l'intérêt de ce travail.
@@ -258,13 +267,13 @@
 	
 	\section{Planning et déroulement}
 	
-	Le stage ne suivait pas un planning établi à l'avance avec des jalons fixes. Les tickets étaient traités selon les priorités du gérant. Le déroulement peut néanmoins se découper en trois phases \acompleter{dates réelles de chaque phase}.
+	Le stage ne suivait pas un planning établi à l'avance avec des jalons fixes. Les tickets étaient traités selon les priorités du gérant, au rythme de la réunion hebdomadaire du lundi décrite à la section~\ref{sec:equipe}. Mon travail a néanmoins suivi une progression nette, des tickets les plus simples vers ceux qui demandaient le plus d'autonomie.
 	
-	La première phase a été consacrée à la prise en main. Il s'agissait d'installer mon environnement de développement, de comprendre l'organisation du dépôt et de découvrir le fonctionnement d'Odoo, que je ne connaissais pas \acompleter{à confirmer}. Les premiers tickets étaient volontairement simples, comme le masquage de champs inutiles dans les devis (ticket~43) ou l'obligation de renseigner un taux de TVA (ticket~57). Ils m'ont permis d'apprendre le mécanisme d'héritage des vues et des modèles sur des cas limités.
+	Les premières semaines ont été consacrées à la prise en main. Il s'agissait d'installer le réseau privé virtuel (VPN) de l'entreprise, qui donne accès à son réseau interne, puis mon environnement de développement. Il fallait ensuite comprendre l'organisation du dépôt et découvrir le fonctionnement d'Odoo, que je ne connaissais pas avant le stage. Les premiers tickets étaient volontairement simples, comme le masquage de champs inutiles dans les devis (ticket~43) ou l'obligation de renseigner un taux de TVA (ticket~57). Ils m'ont permis d'apprendre le mécanisme d'héritage des vues et des modèles sur des cas limités.
 	
-	La deuxième phase a porté sur des règles de gestion plus complexes, qui touchent plusieurs modules à la fois. C'est le cas de la fermeture automatique des opportunités à la confirmation d'un devis (ticket~101) ou de la cohérence entre les tâches terminées et facturables (ticket~152). Ces tickets demandaient de comprendre le fonctionnement interne d'Odoo, et pas seulement ses vues.
+	Une fois ces bases acquises, j'ai pu traiter des règles de gestion plus complexes, qui touchent plusieurs modules à la fois. C'est le cas de la fermeture automatique des opportunités à la confirmation d'un devis (ticket~101) ou de la cohérence entre les tâches terminées et facturables (ticket~152). Ces tickets demandaient de comprendre le fonctionnement interne d'Odoo, et pas seulement ses vues.
 	
-	La troisième phase a été marquée par un travail plus autonome, avec l'intégration et l'amélioration de modules de l'Odoo Community Association (OCA) et des tickets liés aux contrats et à la migration des données. C'est aussi pendant cette phase que j'ai commencé à fusionner moi-même certaines modifications après la revue de mon tuteur.
+	Par la suite, mon travail est devenu plus autonome, avec l'intégration et l'amélioration de modules de l'Odoo Community Association (OCA) et des tickets liés aux contrats et à la migration des données. C'est aussi à ce moment que j'ai commencé à fusionner moi-même certaines modifications après la revue de mon tuteur.
 	
 	\acompleter{ajouter éventuellement une frise ou un tableau avec les dates de début et de fin de quelques tickets marquants}
 	
@@ -282,9 +291,9 @@
 	
 	Odoo est écrit en Python pour la partie serveur et en JavaScript pour l'interface. Les données sont stockées dans une base PostgreSQL, à laquelle on accède par l'intermédiaire de l'ORM d'Odoo, une couche qui fait correspondre les tables de la base à des classes Python. Les écrans sont décrits par des vues en XML, et l'interface web repose sur OWL, le cadriciel JavaScript d'Odoo.
 	
-	Pour développer, j'utilisais l'éditeur Vim et je me connectais en SSH au serveur qui héberge mon environnement de test. Le code était versionné avec Git sur la forge interne de BibLibre, qui servait aussi au suivi des tickets et aux revues de code.
+	Pour développer, j'ai utilisé la plupart du temps l'éditeur Visual Studio Code, et parfois directement Vim. Je me connectais en SSH au serveur qui héberge mon environnement de test. Le code était versionné avec Git sur la forge interne de BibLibre, qui servait aussi au suivi des tickets et aux revues de code.
 	
-	La vérification des développements reposait sur trois niveaux~: mes propres tests manuels dans mon environnement, la revue de code par mon tuteur et la validation fonctionnelle par le gérant. Les modules ne disposaient pas de tests automatisés \acompleter{à confirmer}. Ce point est discuté dans la section suivante.
+	La vérification des développements reposait sur trois niveaux~: mes propres tests manuels dans mon environnement, la revue et les tests de mon tuteur, puis la validation fonctionnelle par le gérant. Les modules ne disposent d'aucun test automatisé, et toutes ces vérifications se font donc à la main. Ce point est discuté dans la section suivante.
 	
 	\section{Prise de recul}
 	
@@ -532,6 +541,8 @@
 		\item[Kanban] Vue d'Odoo qui présente les enregistrements sous forme de cartes réparties en colonnes.
 		\item[Pull request] Demande de fusion~: proposition de modifications du code, soumise à relecture avant intégration.
 		\item[SIGB] Système intégré de gestion de bibliothèque.
+		\item[SSH] \emph{Secure Shell}, protocole de connexion sécurisée à une machine distante.
+		\item[VPN] \emph{Virtual Private Network}, réseau privé virtuel qui permet d'accéder au réseau interne d'une entreprise depuis l'extérieur.
 		\item[XPath] Langage de sélection de nœuds XML, utilisé pour hériter des vues Odoo.
 	\end{description}
 	
