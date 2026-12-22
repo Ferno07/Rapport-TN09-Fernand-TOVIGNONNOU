@@ -6,7 +6,7 @@ Dernière mise à jour : 22/12/2026 (tickets 276, 80, 101, 152 faits).
 
 ## Méthode de travail actuelle
 
-- **Rester simple** : Fernand veut des réponses précises et claires, sans soulever de subtilités techniques secondaires. Ne poser une question que si elle bloque le rapport.
+- **Rester simple** : Fernand veut des réponses précises et claires, sans soulever de subtilités techniques secondaires. Ne poser une question que si elle bloque le rapport. Dans le rapport, ne pas alourdir avec du code ou des noms techniques peu utiles : pas d'extrait pour les tickets secondaires.
 
 On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier{...}` dans `rapport_Fernand_TOVIGNONNOU.tex`) ticket par ticket.
 
