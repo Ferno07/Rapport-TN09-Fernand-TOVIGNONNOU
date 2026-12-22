@@ -1,44 +1,57 @@
 # Suivi du rapport – où on en est
 
-Fichier à lire en premier par tout agent qui reprend le travail. **Mettre à jour à la fin de chaque séance** (puis commit + push).
+Fichier à lire en premier par tout agent qui reprend le travail. **Le mettre à jour à la fin de chaque séance, puis commit + push** (Fernand travaille sur plusieurs ordinateurs).
 
-Dernière mise à jour : 22/12/2026 (tickets 276, 80, 101, 152 faits).
+Dernière mise à jour : 22/12/2026, fin de séance.
 
-## Méthode de travail actuelle
+## Où on en est
 
-- **Rester simple** : Fernand veut des réponses précises et claires, sans soulever de subtilités techniques secondaires. Ne poser une question que si elle bloque le rapport. Dans le rapport, ne pas alourdir avec du code ou des noms techniques peu utiles : pas d'extrait pour les tickets secondaires. Extraits de code : 5 (276 vue XML, 80 surcharge Python, 152 surcharge Python, 280 OCA une ligne, 269 JavaScript OCA). Celui du 101 a été retiré (fragment peu lisible). Ne rien répéter : un mécanisme (ex. installation d'un module OCA via Gitman) est expliqué une fois, au premier ticket concerné (286), puis on y renvoie. Ne pas écrire « le gérant a validé » à chaque ticket (déjà dit au chapitre 2).
+- **Tous les tickets du rapport sont rédigés** à partir des vrais tickets Gitea et des diffs : 4 tickets phares (276, 80, 101, 152) et 11 secondaires (57, 272, 301, 282, 198, 197, 270, 263, 195, 286, 120). Les tickets OCA 269 et 280 étaient déjà faits.
+- Chapitre 2 complété : intitulé de la convention, 4 approches pour les modules, conventions Git de BibLibre, formation sécurité.
+- Logos sur la page de titre (`images/utc.png`, `images/biblibre.jpg`).
+- Dernier PDF compilé (sur l'autre ordinateur) : 31 pages, 22 de corps. Il date d'avant les derniers changements → **recompiler**.
 
-On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier{...}` dans `rapport_Fernand_TOVIGNONNOU.tex`) ticket par ticket.
+## Reste à faire (passages en rouge)
 
-- Fernand apporte des **captures d'écran** du ticket Gitea (conversation) et de la PR (diff). C'est plus rapide que le kit IA (`kit-ia/`), qui reste une solution de secours.
-- L'agent rédige **uniquement à partir de ces pièces**. Ce qui n'y figure pas n'est pas inventé : soit on le retire, soit on le laisse en rouge.
-- Ne jamais copier de code de BibLibre dans ce dépôt, hormis de courts extraits cités dans le rapport.
-- Pas de LaTeX sur l'ordinateur personnel de Fernand : le PDF est compilé ailleurs.
-- Modules (précisé par Fernand) : 4 approches chez BibLibre — (1) module OCA installé tel quel, (2) fork d'un module OCA modifié, (3) module `abi_<nom_du_module>` qui hérite du module d'origine, (4) nouveau module propre à BibLibre (préfixe `abi_` possible, pas obligatoire). Mes tickets ne relèvent PAS majoritairement de l'approche 3 (dit par Fernand). Écrit au chapitre 2. Ne PAS écrire « seuls les modules abi_ sont spécifiques » (faux : les forks le sont aussi).
-- Chez BibLibre : branche `task_<n>` par ticket, fusion dans `develop`, étiquette « à tester / valider », commits `Gitea #<n> : titre court` + ligne vide + explication (écrit dans le chapitre 2).
-- Contributions OCA : ce sont le gérant ou le tuteur qui ont eu l'idée de les soumettre à l'OCA, pas Fernand. Toujours l'écrire ainsi.
-- Logos de la page de titre : `images/utc.png` et `images/biblibre.jpg` (ajoutés le 22/12).
-- Personnes : Paul Poulain (`ppoulain`) = gérant, auteur des tickets ; Arthur Suzuki (`asuzuki`) = tuteur, revue et fusion des PR.
+Liste exacte : `grep -n "acompleter\|averifier" rapport_Fernand_TOVIGNONNOU.tex`
 
-## Tickets phares (ordre de traitement)
-
-| Ticket | Sujet | État |
+| Priorité | Quoi | Qui |
 |---|---|---|
-| 276 | Commande non modifiable après confirmation | **Fait** (22/12). Vue XML seule (`readonly` sur `order_line` si `state in ('sale','done')`), PR #307, aucune correction, validé par le gérant. Limite (pas de contrôle serveur) décrite. Reste à vérifier : `done` existe-t-il encore dans `sale.order.state` en Odoo 18 (sinon seul `sale` agit) ; ce point n'est pas dans le rapport. |
-| 80 | Interdire l'annulation d'une commande facturée | **Fait** (22/12). Contrôle dans `_action_cancel` (surcharge existante qui gère projets/tâches), avant `super()` ; critère : au moins une facture `posted` (brouillon ne bloque pas) ; extrait du code réel ; PR #311 ; validé par le gérant (son 1er commentaire confondait avec le 276, à ignorer). À vérifier : qu'`action_cancel` passe bien par un assistant puis `_action_cancel` en Odoo 18 ; qu'une facture annulée par un avoir bloque encore l'annulation (avoirs inclus dans `invoice_ids`). |
-| 101 | Fermer l'opportunité à la confirmation du devis | **Fait** (22/12). PR #235 puis #238 + correctif ; 3 corrections décrites (pas de confirmation si « Annuler » → `super()` seulement après validation, contexte `abi_opportunity_handled` ; motif reporté sur les devis et plus seulement en message ; `crm.lost.reason` remplacé par `sale.order.cancel.reason`) ; extrait final de l'assistant reconstitué depuis le diff collé (sans +/-) : à relire. Pas encore vu le code de la surcharge `action_confirm` (dans `sale_order.py`). |
-| 152 | Tâches terminées et facturables | **Fait** (22/12). Surcharge de `toggle_invoiceable` (module OCA `sale_order_invoicing_finished_task`, ajouté aux dépendances de `abi_project`) ; étape « Terminé » cherchée par son nom (`DONE_STAGE_NAME`) ; PR #236 ; validé sans correction. Débat (réunion avec deux utilisatrices, prénoms retirés du rapport) puis « contournement élégant » du gérant. Limites : seulement via le bouton, recherche par nom. Module OCA confirmé par Fernand. |
-| secondaires | voir `kit-ia/fiches/secondaires.md` | **Fait.** **57 fait** (`tax_id = fields.Many2many(required=True)` dans `sale.order.line`, pas de contrainte ; vérifié par le gérant ; Fernand ne connaît pas le cas des lignes de section/note : rouge retiré, ne pas reposer la question). **272 fait** (`default='ventes'` dans `abi_sale_maintenance_type`, PR #292, anciens devis non modifiés car pas de reprise dans la PR). **301 fait** (champ `description` Text, `_prepare_invoice`, dépendance `abi_invoice_additions` ; reprise : fichiers de migration modifiés, correspondance champ o18 ← champ o8 ; fait par Fernand guidé par le tuteur). **282 fait** (libellés seuls, noms techniques inchangés, PR #290 fusionnée par Fernand, validée et fermée par le tuteur). **198 fait** (`write` sur `project.project`, déclencheur `last_update_status == 'done'`, tâches → `state = '1_done'`, PR #221, validé). **197 fait** (pas de diff : branche supprimée ; texte d'après le ticket ; contrats existants = ticket #295 de migration, pour un collègue ; défaut `waiting` vu dans le diff du 270). **270 fait** (`_order = date_start desc`, champ calculé `abi_active_line_ids` (non annulées) en lecture seule, interrupteur `abi_show_inactive_lines`, XML + Python sans OWL, PR #289 ; limite : modification seulement en affichant tout). **263 fait** (liste : champ `description` en colonne facultative ; kanban : champ calculé non stocké, balises retirées par expression régulière, 120 caractères ; PR #271). **195 fait** (exemple : onglet Facturation ajouté par `account`, en deux versions `accounting`/`accounting_disabled`, + onglet Produits actuels d'`abi_partner_current_product` ; PR #232). **286 fait** (gitman.yml → `odoo_addons_vendor`, + liste des modules du script `abi_migration_odoo` ; PR #296). **120 fait** (module OCA `announcement` de server-ux, installé ; gitman pointe vers le fork biblibre/server-ux ; PR #250). **Tous les tickets secondaires sont faits.**. |
+| 1 | **Conclusion** : points positifs, points négatifs, place du stage dans le parcours GI et le projet professionnel | Fernand seul |
+| 2 | **Tickets les plus difficiles** et pourquoi (chapitre 2, Planning et déroulement) | Fernand |
+| 3 | **État de la migration à l'arrivée** (qui l'avait commencée, ce qui existait) | Fernand / tuteur |
+| 4 | **Développements déjà en production** ou en attente de la bascule ? | Fernand / tuteur |
+| 5 | **Chapitre BibLibre** : pôles de l'entreprise, 2-3 éditeurs propriétaires concurrents, marché AMU 2024, historique à vérifier (`\averifier`) | tuteur/gérant + recherche web |
+| 6 | **Capture d'écran avant/après** de la fiche contact | Fernand, sur le PC de BibLibre |
+| 7 | **Deux dates de consultation** en bibliographie | l'agent (sites publics) |
+| 8 | **Nombre exact de tickets** (« plus de trente », 6 occurrences), **liste complète en annexe**, suite du stage (conclusion) | **à la fin du stage**, Fernand y reviendra |
+| – | Formation sécurité : Fernand ajoutera peut-être ce qu'il en a retenu (paragraphe + une phrase en conclusion) | Fernand |
 
-## Autres points en rouge (hors tickets)
+## Règles de travail (demandées par Fernand)
 
-- Formation « Sécurité des applications » (15-17 décembre 2026, animée par Ravi Pachy) : ajoutée au chapitre 2 (Planning et déroulement). Thèmes écrits : CSRF, jetons, cookies, authentification. Fernand reviendra peut-être pour ce qu'il en a retenu (à ajouter aussi en conclusion).
+- **Rester simple, précis et clair.** Ne pas soulever de subtilités techniques secondaires ; ne poser une question que si elle bloque le rapport.
+- **Ne pas alourdir le rapport** avec du code ou des noms techniques peu utiles. Extraits de code : **5 seulement** (276 vue XML, 80 et 152 surcharges Python, 280 OCA une ligne, 269 JavaScript OCA). Pas d'extrait pour les tickets secondaires ; celui du 101 a été retiré.
+- **Ne rien répéter** : un mécanisme est expliqué une fois au premier ticket concerné (ex. installation OCA via Gitman au 286), puis on y renvoie. Ne pas écrire « le gérant a validé » à chaque ticket (déjà dit au chapitre 2).
+- **Rédiger uniquement à partir des pièces** (captures du ticket et du diff que Fernand colle). Ce qui n'y figure pas n'est pas inventé : on le retire ou on le laisse en rouge.
+- Ne jamais copier de code de BibLibre dans ce dépôt, hormis les courts extraits cités dans le rapport.
+- Anonymiser : pas de noms de clients ni de collègues autres que le gérant, le tuteur et le formateur.
+- Pas de frise chronologique (refusée).
+- Pas de LaTeX sur l'ordinateur personnel ; le PDF est compilé ailleurs. Penser à envoyer aussi le dossier `images/`.
+- Le kit `kit-ia/` n'est plus utilisé (la méthode des captures est plus rapide).
 
-- Frise chronologique des tickets : refusée par Fernand (22/12), le passage en rouge a été retiré. Ne pas la reproposer.
+## Faits établis (ne pas contredire)
 
-- Nombre exact de tickets (« plus de trente ») : apparaît à plusieurs endroits, plus la liste des tickets manquants en annexe. **À faire à la fin du stage** (stage pas terminé au 22/12, Fernand y reviendra).
-- Chapitre BibLibre : historique (`\averifier`), marché AMU 2024, éditeurs propriétaires, pôles de l'entreprise.
-- Intitulé de la convention : **fait** (« Contribution à un logiciel libre »). Reste : état de la migration à l'arrivée.
-- Conclusion : bilan, points positifs/négatifs, projet professionnel, dates.
+- Personnes : Paul Poulain (`ppoulain`) = gérant, auteur des tickets ; Arthur Suzuki (`asuzuki`) = tuteur, revue et fusion des PR. Formation « Sécurité des applications », 15-17 décembre 2026, animée par Ravi Pachy (CSRF, jetons, cookies, authentification).
+- Convention de stage : « Contribution à un logiciel libre ».
+- Modules : 4 approches — (1) module OCA tel quel, (2) fork d'un module OCA, (3) module `abi_<nom>` qui hérite du module d'origine, (4) nouveau module (préfixe `abi_` possible, pas obligatoire). Ne PAS écrire que la plupart des tickets relèvent de l'approche 3, ni que seuls les `abi_` sont spécifiques.
+- Git chez BibLibre : branche `task_<n>`, fusion dans `develop`, étiquette « à tester / valider », commits `Gitea #<n> : titre court` + ligne vide + explication.
+- Contributions OCA : c'est le gérant ou le tuteur qui ont proposé de les soumettre ; Fernand l'a fait. Toujours l'écrire ainsi.
+- Modules OCA : déclarés dans `gitman.yml`, placés dans `odoo_addons_vendor`, puis inscrits dans le script `abi_migration_odoo`. `server-ux` pointe vers le fork `biblibre/server-ux`.
 
-Liste à jour : `grep -n "acompleter\|averifier" rapport_Fernand_TOVIGNONNOU.tex`.
+## Détail par ticket (pour mémoire)
+
+- **276** : `readonly` sur `order_line` dans la vue si commande confirmée ; vue seule (limite décrite).
+- **80** : contrôle au début de `_action_cancel` (avant `super()`), bloque si une facture validée (`posted`).
+- **101** : 3 corrections (Annuler ne confirme pas ; motif reporté sur les devis ; motifs d'annulation des devis au lieu des motifs de perte CRM).
+- **152** : surcharge de `toggle_invoiceable` (module OCA `sale_order_invoicing_finished_task`) → étape « Terminé » ; décision du gérant après débat.
+- **57** : `tax_id` rendu obligatoire (`required=True`). **272** : `default='ventes'`, anciens devis non modifiés. **301** : champ `description`, `_prepare_invoice`, fichiers de migration modifiés par Fernand guidé par le tuteur. **282** : libellés seuls ; validé par le tuteur. **198** : `write` sur le projet, menu d'avancement « Terminé » → tâches terminées. **197** : d'après le ticket (branche supprimée), défaut « Attente retour client », contrats existants = autre ticket. **270** : tri par date décroissante, lignes actives en lecture seule, interrupteur pour tout afficher. **263** : colonne en liste ; champ calculé non stocké, 120 caractères en kanban. **195** : exemple de l'onglet Facturation (module comptabilité, deux versions). **286** : installation via Gitman (expliquée ici). **120** : module `announcement`, installé.
