@@ -1,0 +1,34 @@
+# Suivi du rapport – où on en est
+
+Fichier à lire en premier par tout agent qui reprend le travail. **Mettre à jour à la fin de chaque séance** (puis commit + push).
+
+Dernière mise à jour : 22/12/2026.
+
+## Méthode de travail actuelle
+
+On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier{...}` dans `rapport_Fernand_TOVIGNONNOU.tex`) ticket par ticket.
+
+- Fernand apporte des **captures d'écran** du ticket Gitea (conversation) et de la PR (diff). C'est plus rapide que le kit IA (`kit-ia/`), qui reste une solution de secours.
+- L'agent rédige **uniquement à partir de ces pièces**. Ce qui n'y figure pas n'est pas inventé : soit on le retire, soit on le laisse en rouge.
+- Ne jamais copier de code de BibLibre dans ce dépôt, hormis de courts extraits cités dans le rapport.
+- Pas de LaTeX sur l'ordinateur personnel de Fernand : le PDF est compilé ailleurs.
+- Personnes : Paul Poulain (`ppoulain`) = gérant, auteur des tickets ; Arthur Suzuki (`asuzuki`) = tuteur, revue et fusion des PR.
+
+## Tickets phares (ordre de traitement)
+
+| Ticket | Sujet | État |
+|---|---|---|
+| 276 | Commande non modifiable après confirmation | **Fait** (22/12). Vue XML seule (`readonly` sur `order_line` si `state in ('sale','done')`), PR #307, aucune correction, validé par le gérant. Limite (pas de contrôle serveur) décrite. Reste à vérifier : `done` existe-t-il encore dans `sale.order.state` en Odoo 18 (sinon seul `sale` agit) ; ce point n'est pas dans le rapport. |
+| 80 | Interdire l'annulation d'une commande facturée | **Prochain.** L'extrait de code du rapport est une version simplifiée non vérifiée : à remplacer par le code réel. |
+| 101 | voir `kit-ia/fiches/101.md` | À faire |
+| 152 | voir `kit-ia/fiches/152.md` | À faire |
+| secondaires | voir `kit-ia/fiches/secondaires.md` | À faire |
+
+## Autres points en rouge (hors tickets)
+
+- Nombre exact de tickets (« plus de trente ») : apparaît à plusieurs endroits, plus la liste des tickets manquants en annexe.
+- Chapitre BibLibre : historique (`\averifier`), marché AMU 2024, éditeurs propriétaires, pôles de l'entreprise.
+- Intitulé exact de la convention, état de la migration à l'arrivée.
+- Conclusion : bilan, points positifs/négatifs, projet professionnel, dates.
+
+Liste à jour : `grep -n "acompleter\|averifier" rapport_Fernand_TOVIGNONNOU.tex`.

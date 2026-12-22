@@ -347,10 +347,21 @@
 	
 	Le ticket~276 part d'un constat simple. Dans Odoo~18, les lignes d'un devis restent modifiables après sa confirmation. Pour BibLibre, une commande confirmée représente un engagement envers le client~: les prestations, les quantités et les prix ne doivent plus changer. Certaines informations doivent pourtant rester modifiables pendant la vie de la commande, comme le chef de projet, l'assistant commercial, la référence du client ou les champs de l'onglet \enquote{Autres informations}.
 	
-	La difficulté tenait donc à cette distinction entre les lignes, figées, et l'en-tête, en partie modifiable. Odoo propose une option standard de verrouillage des commandes, mais elle bloque l'ensemble du document \acompleter{vérifier ce point et dire si cette option a été envisagée puis écartée}. J'ai donc choisi de rendre les lignes de commande en lecture seule dès que l'état de la commande indique qu'elle est confirmée, en laissant les autres champs accessibles.
-	
-	\acompleter{méthode retenue~: condition \texttt{readonly} dans la vue seulement, ou aussi contrôle côté serveur dans la méthode \texttt{write} des lignes~; si seule la vue a été modifiée, l'indiquer et le présenter comme une limite}
-	
+	La demande du gérant était formulée en une phrase~: une fois le devis transformé en commande, ses lignes ne doivent plus pouvoir être modifiées, alors que l'en-tête doit le rester. La difficulté tenait donc à cette distinction entre les lignes, figées, et l'en-tête, en partie modifiable. La solution devait bloquer les lignes sans toucher aux autres champs de la commande.
+
+	J'ai réalisé ce verrouillage dans la vue du formulaire de commande, sans modifier le code Python. Le module \texttt{abi\_sale\_additions} hérite déjà de cette vue. J'y ai ajouté une expression XPath qui cible le champ des lignes de commande, \texttt{order\_line}, et lui donne un attribut \texttt{readonly}. Sa condition porte sur l'état de la commande~: les lignes passent en lecture seule dès que la commande est confirmée. Les champs de l'en-tête ne sont pas concernés et restent modifiables. L'extrait~\ref{lst:verrou} montre l'ajout complet, qui tient en quelques lignes.
+
+	\begin{lstlisting}[language=XML, caption={Lignes de commande en lecture seule après confirmation (\texttt{abi\_sale\_additions/views/sale\_order\_views.xml})}, label={lst:verrou}]
+<!-- Lignes non modifiables une fois le devis confirmé en commande -->
+<xpath expr="//field[@name='order_line']" position="attributes">
+    <attribute name="readonly">state in ('sale', 'done')</attribute>
+</xpath>
+	\end{lstlisting}
+
+	Mon tuteur a relu et fusionné la demande de fusion (\#307) sans demander de correction. Le gérant a ensuite testé le résultat et l'a validé sans réserve.
+
+	Cette solution a une limite. Comme expliqué au début de ce chapitre, une condition dans la vue améliore l'ergonomie mais ne protège pas réellement les données. Les lignes restent modifiables par un autre moyen que le formulaire, par exemple un import, un appel à l'API ou un autre module qui écrit sur les lignes. Pour une protection complète, il faudrait ajouter un contrôle côté serveur, dans la méthode \texttt{write} du modèle des lignes de commande, \texttt{sale.order.line}. Pour l'usage visé, c'est-à-dire empêcher une erreur de saisie dans l'interface, la modification de la vue suffisait.
+
 	Ce ticket montre qu'une règle métier simple à énoncer peut demander de bien comprendre la structure d'un document. Il illustre aussi le compromis entre protection et souplesse, puisque l'objectif n'était pas de tout bloquer mais de bloquer exactement ce qui engage l'entreprise.
 	
 	\subsection{Interdire l'annulation d'une commande facturée}
