@@ -97,9 +97,8 @@
 	% titre, logos.
 	\begin{titlepage}
 		\centering
-		% Logos : déposer utc.png et biblibre.png dans le dossier images/
-		% (décommenter une fois les fichiers présents)
-		% \includegraphics[height=2cm]{utc}\hfill\includegraphics[height=2cm]{biblibre}
+		% Logos (dossier images/)
+		\includegraphics[height=2cm]{utc}\hfill\includegraphics[height=2.5cm]{biblibre}\par
 		\vspace*{1cm}
 		
 		{\large Université de technologie de Compiègne\\
@@ -272,7 +271,7 @@
 	
 	\section{Sujet et contexte de la migration}
 	
-	Le sujet inscrit dans ma convention de stage s'intitule \enquote{Contribution à un logiciel libre}. Cet intitulé général s'est précisé au fil des tickets. En pratique, il s'est agi d'adapter Odoo~18, un logiciel libre, aux processus de BibLibre, dans les domaines des ventes, des contrats, de la facturation et des projets. Le sujet a même été suivi à la lettre avec les améliorations que j'ai proposées aux modules de l'OCA.
+	Le sujet inscrit dans ma convention de stage s'intitule \enquote{Contribution à un logiciel libre}. Cet intitulé général s'est précisé au fil des tickets. En pratique, il s'est agi d'adapter Odoo~18, un logiciel libre, aux processus de BibLibre, dans les domaines des ventes, des contrats, de la facturation et des projets. Il a aussi pris un sens littéral lorsque le gérant et mon tuteur m'ont proposé de soumettre certaines de mes améliorations à l'OCA.
 	
 	Ce travail s'inscrit dans la migration de l'outil de gestion de BibLibre d'Odoo~8 vers Odoo~18. Entre ces deux versions, l'interface a été entièrement refondue, plusieurs modèles de données ont changé et une partie des modules communautaires a été réécrite. Une migration de cette ampleur ne consiste donc pas seulement à transférer les données. Il faut aussi vérifier, pour chaque habitude de travail, si Odoo~18 la permet encore, si elle doit être reconstruite ou si elle peut être abandonnée.
 	
@@ -305,7 +304,7 @@
 	
 	J'ai traité \acompleter{nombre exact, plus de trente} tickets pendant le stage. La liste complète figure en annexe~\ref{an:tickets}. J'ai travaillé seul sur le développement de chaque ticket, avec l'appui de mon tuteur pour la revue de code et les questions techniques, et en échange constant avec le gérant pour préciser les besoins.
 	
-	Mes contributions sont de trois natures. La plupart sont des développements dans les modules spécifiques de BibLibre~: nouveaux champs, contrôles, automatisations et adaptations de l'interface. D'autres consistent à intégrer des modules existants de l'OCA, après avoir vérifié qu'ils répondaient au besoin et qu'ils étaient compatibles avec Odoo~18. Enfin, j'ai proposé à l'OCA deux améliorations~: un module complémentaire de \texttt{filter\_multi\_user} pour choisir avec qui partager un filtre, et l'archivage des motifs d'annulation dans le module \texttt{sale\_cancel\_reason}, ce qui constitue une contribution à un projet libre utilisé bien au-delà de BibLibre.
+	Mes contributions sont de trois natures. La plupart sont des développements dans les modules spécifiques de BibLibre~: nouveaux champs, contrôles, automatisations et adaptations de l'interface. D'autres consistent à intégrer des modules existants de l'OCA, après avoir vérifié qu'ils répondaient au besoin et qu'ils étaient compatibles avec Odoo~18. Enfin, à la suggestion du gérant et de mon tuteur, j'ai soumis à l'OCA deux améliorations~: un module complémentaire de \texttt{filter\_multi\_user} pour choisir avec qui partager un filtre, et l'archivage des motifs d'annulation dans le module \texttt{sale\_cancel\_reason}, ce qui constitue une contribution à un projet libre utilisé bien au-delà de BibLibre.
 	
 	Tous ces développements sont des modifications fonctionnelles en usage, et non des maquettes ou des preuves de concept. Une fois validés par le gérant, ils sont intégrés à l'installation de l'entreprise \acompleter{préciser~: déjà en production, ou en attente de la bascule définitive vers Odoo~18~?}.
 	
@@ -404,7 +403,7 @@ def _action_cancel(self):
 	
 	Le ticket~272 concerne le champ du module spécifique \texttt{abi\_sale\_maintenance\_type}, qui distingue les devis de vente des devis de maintenance. Ce champ n'avait pas de valeur par défaut, et la zone restait vide à la création d'un devis. Il a suffi d'ajouter l'attribut \texttt{default} à la définition du champ pour que la valeur \enquote{Vente}, le cas le plus fréquent, soit préremplie. Une valeur par défaut ne s'applique qu'aux nouveaux enregistrements~: les devis déjà créés sans type n'ont pas été modifiés par ce ticket. Elle n'empêche pas non plus de vider la zone, puisque le champ n'est pas obligatoire.
 	
-	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle. Le modèle des motifs d'annulation provient du module \texttt{sale\_cancel\_reason} de l'OCA. J'ai donc proposé cette modification à l'OCA, afin que tous les utilisateurs du module puissent archiver leurs motifs. Je l'ai soumise le 27~octobre~2026 sous la forme d'une demande de fusion sur le dépôt \texttt{sale-workflow}~\cite{prsale}. Elle tient en une seule ligne~: l'ajout de ce champ.
+	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle. Le modèle des motifs d'annulation provient du module \texttt{sale\_cancel\_reason} de l'OCA. Comme cette modification pouvait servir à tous les utilisateurs du module, il m'a été proposé de la soumettre à l'OCA, ce que j'ai fait. Je l'ai soumise le 27~octobre~2026 sous la forme d'une demande de fusion sur le dépôt \texttt{sale-workflow}~\cite{prsale}. Elle tient en une seule ligne~: l'ajout de ce champ.
 
 % Code réel de la demande de fusion OCA/sale-workflow#4696 (seule la
 % dernière ligne est ajoutée). Le contenu du listing reste collé à la
@@ -516,7 +515,7 @@ Un mainteneur de l'OCA m'a d'abord demandé de reformuler le titre de la demande
 	
 	Mon travail sur ce module a finalement porté sur deux points. J'ai d'abord corrigé les droits, pour qu'un utilisateur sans droits d'administration puisse enregistrer un filtre partagé. J'ai ensuite permis de choisir directement les personnes avec qui l'on partage un filtre, sans passer par le menu technique. Seuls les utilisateurs désignés voient ainsi le filtre, ce qui répond au besoin de départ.
 	
-	Plutôt que de garder ces modifications dans les modules propres à BibLibre, je les ai proposées à l'OCA le 27~octobre~2026, sur le dépôt \texttt{server-ux}~\cite{prserverux}. Je les ai présentées sous la forme d'un nouveau module, \texttt{filter\_multi\_user\_ui}, qui complète \texttt{filter\_multi\_user}. Ce module modifie l'interface de recherche d'Odoo, écrite avec le cadriciel OWL, à l'aide de correctifs JavaScript (\emph{patchs}) et d'extensions de gabarits XML. Lorsqu'un utilisateur enregistre un filtre partagé, une zone \enquote{Partager avec} apparaît. Elle propose un champ de recherche et une liste de cases à cocher pour choisir les destinataires parmi les utilisateurs internes. Dans la liste des favoris, une icône placée à côté de chaque filtre partagé ouvre sa fiche pour modifier ensuite les destinataires.
+	Plutôt que de garder ces modifications dans les modules propres à BibLibre, le gérant et mon tuteur m'ont proposé de les soumettre à l'OCA. Je l'ai fait le 27~octobre~2026, sur le dépôt \texttt{server-ux}~\cite{prserverux}. Je les ai présentées sous la forme d'un nouveau module, \texttt{filter\_multi\_user\_ui}, qui complète \texttt{filter\_multi\_user}. Ce module modifie l'interface de recherche d'Odoo, écrite avec le cadriciel OWL, à l'aide de correctifs JavaScript (\emph{patchs}) et d'extensions de gabarits XML. Lorsqu'un utilisateur enregistre un filtre partagé, une zone \enquote{Partager avec} apparaît. Elle propose un champ de recherche et une liste de cases à cocher pour choisir les destinataires parmi les utilisateurs internes. Dans la liste des favoris, une icône placée à côté de chaque filtre partagé ouvre sa fiche pour modifier ensuite les destinataires.
 
 Au moment de l'enregistrement, les utilisateurs choisis sont ajoutés au filtre, avec l'auteur lui-même, dans le champ \texttt{manual\_user\_ids} fourni par \texttt{filter\_multi\_user}. L'extrait~\ref{lst:partage} montre ce passage.
 
@@ -564,7 +563,7 @@ Ces remarques montrent l'écart entre un code écrit pour un seul client et un c
 	\addcontentsline{toc}{chapter}{Conclusion}
 	\markboth{Conclusion}{}
 	
-	Ce stage s'est déroulé chez BibLibre, une entreprise de services spécialisée dans les logiciels libres pour les bibliothèques, au moment où elle faisait passer son outil de gestion d'Odoo~8 à Odoo~18. Ma mission consistait à adapter cette nouvelle version aux processus de l'entreprise, à partir des demandes de son gérant. Les \acompleter{nombre exact, plus de trente} tickets traités ont permis de fiabiliser le cycle de vente, de relier les ventes à la gestion de la relation client, de rendre plus cohérent le suivi des projets et des contrats et d'alléger l'interface. Plusieurs besoins ont été couverts par des modules de l'OCA, et j'ai proposé à cette communauté des améliorations de deux de ses modules.
+	Ce stage s'est déroulé chez BibLibre, une entreprise de services spécialisée dans les logiciels libres pour les bibliothèques, au moment où elle faisait passer son outil de gestion d'Odoo~8 à Odoo~18. Ma mission consistait à adapter cette nouvelle version aux processus de l'entreprise, à partir des demandes de son gérant. Les \acompleter{nombre exact, plus de trente} tickets traités ont permis de fiabiliser le cycle de vente, de relier les ventes à la gestion de la relation client, de rendre plus cohérent le suivi des projets et des contrats et d'alléger l'interface. Plusieurs besoins ont été couverts par des modules de l'OCA, et j'ai soumis à cette communauté, à la suggestion du gérant et de mon tuteur, des améliorations de deux de ses modules.
 	
 	Ce travail ouvre plusieurs perspectives. À court terme, \acompleter{tickets en cours ou restant à traiter d'ici la fin du stage, et date de bascule définitive vers Odoo~18}. À plus long terme, l'écriture de tests automatisés pour les règles de gestion les plus sensibles et la documentation des adaptations faciliteraient la prochaine montée de version.
 	
