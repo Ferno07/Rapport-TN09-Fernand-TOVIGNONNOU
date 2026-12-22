@@ -401,7 +401,7 @@ def _action_cancel(self):
 	
 	Plusieurs tickets plus courts complètent ces deux règles.
 	
-	Le ticket~57 rend obligatoire un taux de TVA sur chaque ligne de devis. Le taux proposé par défaut reste modifiable, car certaines prestations l'exigent, mais la zone ne peut plus être vide. Le contrôle a été placé dans une contrainte sur le modèle des lignes, qui exclut les lignes de section et de note, celles-ci ne portant pas de montant \acompleter{confirmer la méthode retenue}.
+	Le ticket~57 rend obligatoire un taux de TVA sur chaque ligne de devis. Chaque produit porte un taux par défaut, que l'on doit pouvoir modifier dans un devis, car certaines prestations l'exigent. Il était en revanche possible de vider complètement la zone \enquote{Taxes} d'une ligne, ce qui n'a pas de sens. Plutôt que d'écrire une contrainte, j'ai redéfini le champ des taxes, \texttt{tax\_id}, dans le modèle des lignes de commande hérité par \texttt{abi\_sale\_additions}, en le déclarant obligatoire (\texttt{required=True}). Odoo fusionne cette déclaration avec la définition d'origine du champ~: seul l'attribut ajouté change. La modification tient ainsi en une ligne, et l'interface refuse d'enregistrer une ligne dont la zone est vide \acompleter{les lignes de section et de note, qui n'ont pas de taxe, peuvent-elles toujours être ajoutées~?}.
 	
 	Le ticket~272 donne la valeur \enquote{Vente} par défaut au champ qui distingue les devis de vente des devis de maintenance. Le cas le plus fréquent est ainsi prérempli, et aucun devis n'est plus enregistré sans type, ce qui fiabilise les analyses qui séparent ces deux activités \acompleter{les anciens devis sans type ont-ils été mis à jour~?}.
 	
