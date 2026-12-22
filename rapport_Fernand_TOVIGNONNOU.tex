@@ -50,6 +50,12 @@
 	literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1
 	{É}{{\'E}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {ù}{{\`u}}1
 }
+% listings ne connaît pas JavaScript : définition minimale pour les extraits OWL
+\lstdefinelanguage{JavaScript}{
+	morekeywords={import,from,const,let,return,if,else,async,await,new,this,super,null,true,false},
+	sensitive=true, morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+	morestring=[b]", morestring=[b]'
+}
 \renewcommand{\lstlistingname}{Extrait}
 \renewcommand{\lstlistlistingname}{Liste des extraits de code}
 
@@ -71,6 +77,10 @@
 % Pour la version finale, il suffit de chercher « acompleter » dans les
 % fichiers : il ne doit plus en rester aucun.
 \newcommand{\acompleter}[1]{\textcolor{red}{[À compléter~: #1]}}
+% \averifier{...} affiche en rouge un passage déjà rédigé mais dont la source
+% n'est pas vérifiée. Comme pour \acompleter, il ne doit plus en rester aucun
+% dans la version finale (chercher « averifier »).
+\newcommand{\averifier}[1]{\textcolor{red}{#1}}
 
 % ---------- Informations du rapport (réutilisées sur la couverture) ---
 \newcommand{\auteur}{Fernand \textsc{Tovignonnou}}
@@ -133,13 +143,15 @@
 	
 	Ce rapport présente mon stage d'assistant ingénieur effectué chez BibLibre, une société marseillaise spécialisée dans les logiciels libres pour les bibliothèques, du 17~septembre~2026 au 5~février~2027. BibLibre gère ses devis, ses commandes, ses contrats, ses factures et ses projets avec l'ERP libre Odoo, qu'elle fait passer de la version~8 à la version~18. Ma mission consistait à adapter cette nouvelle version aux processus de l'entreprise, à partir de tickets rédigés par le gérant.
 	
-	J'ai traité environ vingt tickets. Ils portent sur la fiabilité du cycle de vente (verrouillage des commandes confirmées, contrôles de cohérence avec la facturation), sur le lien entre les ventes et la gestion de la relation client, sur le suivi des projets et des contrats et sur l'ergonomie de l'interface. J'ai aussi intégré plusieurs modules de l'Odoo Community Association et proposé une amélioration de l'un d'eux à cette communauté. Chaque développement est passé par une revue de code puis par une validation fonctionnelle.
+	J'ai traité \acompleter{nombre exact, plus de trente} tickets. Ils portent sur la fiabilité du cycle de vente (verrouillage des commandes confirmées, contrôles de cohérence avec la facturation), sur le lien entre les ventes et la gestion de la relation client, sur le suivi des projets et des contrats et sur l'ergonomie de l'interface. J'ai aussi intégré plusieurs modules de l'Odoo Community Association et proposé à cette communauté des améliorations de deux de ses modules. Chaque développement est passé par une revue de code puis par une validation fonctionnelle.
 	
 	Après une présentation de BibLibre et de son équipe, le document décrit la mission et son organisation, puis détaille les principales réalisations avant de dresser un bilan.
 	
 	\section*{Abstract}
 	
-	This report describes my engineering internship at BibLibre, a company based in Marseille that provides open source software and services to libraries. BibLibre runs its sales, contracts, invoicing and projects on the open source ERP Odoo and is migrating from version~8 to version~18. My task was to adapt Odoo~18 to the company's business processes, based on tickets written by its manager. I handled about twenty tickets covering the reliability of the sales cycle, the link between sales and CRM, project and contract tracking, and user interface improvements. I also integrated several modules from the Odoo Community Association and submitted an improvement to one of them. Every change went through code review and functional testing.
+	This report describes my engineering internship at BibLibre, a company based in Marseille that provides open source software and services to libraries. BibLibre runs its sales, contracts, invoicing and projects on the open source ERP Odoo and is migrating from version~8 to version~18. My task was to adapt Odoo~18 to the company's business processes, based on tickets written by its manager. I handled \acompleter{exact number, more than thirty} tickets covering the reliability of the sales cycle, the link between sales and CRM, project and contract tracking, and user interface improvements. I also integrated several modules from the Odoo Community Association and submitted improvements to two of its modules. Every change went through code review and functional testing.
+
+	After presenting BibLibre and its team, this report describes the internship assignment, then details the main achievements before drawing conclusions.
 	\clearpage
 	
 	
@@ -164,7 +176,7 @@
 	
 	C'est dans ce contexte que j'ai effectué mon stage d'assistant ingénieur, du 17~septembre~2026 au 5~février~2027. Ma mission consistait à faire évoluer l'installation Odoo~18 de BibLibre à partir de tickets rédigés par le gérant de l'entreprise, qui est aussi l'un de ses principaux utilisateurs. Ces demandes couvraient les ventes, la facturation, les contrats, les projets et la gestion de la relation client.
 	
-	Ce travail soulève une question qui a guidé l'ensemble du stage~: comment adapter un ERP généraliste au fonctionnement d'un prestataire de services, sans multiplier les développements spécifiques qui compliqueront les futures montées de version~? Selon les cas, la réponse a été de configurer, de développer un module propre à BibLibre ou de réutiliser un module de la communauté.
+	Ce travail soulève une question qui a guidé l'ensemble du stage~: comment adapter un ERP généraliste au fonctionnement d'un prestataire de services~? Odoo est conçu pour tout type d'entreprise. Ses écrans comportent beaucoup de champs et de fonctions dont BibLibre n'a pas l'usage, liés par exemple aux achats, à la livraison ou au paiement en ligne, tandis que certaines règles propres à l'entreprise n'y existent pas. Il fallait donc à la fois retirer ce qui ne lui sert pas et ajouter ce qui lui manque, sans multiplier les développements spécifiques qui compliqueront les futures montées de version. Selon les cas, la réponse a été de masquer, d'ajouter, de configurer, de développer un module propre à BibLibre ou de réutiliser un module de la communauté.
 	
 	Ce rapport présente d'abord BibLibre et l'équipe qui m'a accueilli (chapitre~\ref{ch:biblibre}). Il décrit ensuite la mission qui m'a été confiée, son organisation et les outils utilisés (chapitre~\ref{ch:mission}). Le chapitre~\ref{ch:realisations} détaille les principales réalisations, regroupées par thème. La conclusion dresse enfin le bilan du stage et en évoque les perspectives.
 	
@@ -177,7 +189,9 @@
 	
 	\section{Histoire et métier de BibLibre}
 	
-	BibLibre a été créée en 2007 à Marseille~\cite{wikikoha}. Elle prolonge l'activité de consultants indépendants qui travaillaient depuis environ cinq ans sur les logiciels libres en bibliothèque, et en particulier sur Koha. L'un d'eux, Paul Poulain, développeur de Koha depuis 2002 et responsable de plusieurs de ses versions, est aujourd'hui le gérant de la société.
+	% Paragraphe non vérifié (source : wiki de la communauté Koha) : à réécrire
+% à partir de l'article officiel « BibLibre passe à une autre étape ».
+\averifier{BibLibre a été créée en 2007 à Marseille~\cite{wikikoha}. Elle prolonge l'activité de consultants indépendants qui travaillaient depuis environ cinq ans sur les logiciels libres en bibliothèque, et en particulier sur Koha. L'un d'eux, Paul Poulain, développeur de Koha depuis 2002 et responsable de plusieurs de ses versions, est aujourd'hui le gérant de la société.}
 	
 	Le métier de BibLibre n'est pas de vendre des licences, puisque les logiciels qu'elle utilise sont libres et gratuits. L'entreprise vend des services autour de ces logiciels~: gestion de projet, installation, migration des données depuis l'ancien système de la bibliothèque, formation des équipes, développements à la demande, hébergement et support~\cite{drupalbiblibre}. Ses clients sont surtout des bibliothèques universitaires et des bibliothèques de lecture publique, en France pour l'essentiel.
 	
@@ -281,9 +295,9 @@
 	
 	\section{Contributions}
 	
-	J'ai traité vingt et un tickets pendant le stage \acompleter{nombre à mettre à jour en fin de stage}. La liste complète figure en annexe~\ref{an:tickets}. J'ai travaillé seul sur le développement de chaque ticket, avec l'appui de mon tuteur pour la revue de code et les questions techniques, et en échange constant avec le gérant pour préciser les besoins.
+	J'ai traité \acompleter{nombre exact, plus de trente} tickets pendant le stage. La liste complète figure en annexe~\ref{an:tickets}. J'ai travaillé seul sur le développement de chaque ticket, avec l'appui de mon tuteur pour la revue de code et les questions techniques, et en échange constant avec le gérant pour préciser les besoins.
 	
-	Mes contributions sont de trois natures. La plupart sont des développements dans les modules spécifiques de BibLibre~: nouveaux champs, contrôles, automatisations et adaptations de l'interface. D'autres consistent à intégrer des modules existants de l'OCA, après avoir vérifié qu'ils répondaient au besoin et qu'ils étaient compatibles avec Odoo~18. Enfin, j'ai proposé à l'OCA une amélioration du module \texttt{filter\_multi\_user}, ce qui constitue une contribution à un projet libre utilisé bien au-delà de BibLibre.
+	Mes contributions sont de trois natures. La plupart sont des développements dans les modules spécifiques de BibLibre~: nouveaux champs, contrôles, automatisations et adaptations de l'interface. D'autres consistent à intégrer des modules existants de l'OCA, après avoir vérifié qu'ils répondaient au besoin et qu'ils étaient compatibles avec Odoo~18. Enfin, j'ai proposé à l'OCA deux améliorations~: un module complémentaire de \texttt{filter\_multi\_user} pour choisir avec qui partager un filtre, et l'archivage des motifs d'annulation dans le module \texttt{sale\_cancel\_reason}, ce qui constitue une contribution à un projet libre utilisé bien au-delà de BibLibre.
 	
 	Tous ces développements sont des modifications fonctionnelles en usage, et non des maquettes ou des preuves de concept. Une fois validés par le gérant, ils sont intégrés à l'installation de l'entreprise \acompleter{préciser~: déjà en production, ou en attente de la bascule définitive vers Odoo~18~?}.
 	
@@ -311,7 +325,7 @@
 	\chapter{Réalisations}
 	\label{ch:realisations}
 	
-	Les vingt et un tickets traités pendant le stage ne sont pas présentés ici un par un. Ils sont regroupés en cinq thèmes, qui correspondent chacun à un besoin de BibLibre. Pour chaque thème, un ou deux tickets sont détaillés, avec le raisonnement suivi et les choix effectués. Les autres sont résumés plus brièvement.
+	Les \acompleter{nombre exact, plus de trente} tickets traités pendant le stage ne sont pas présentés ici un par un. Ils sont regroupés en cinq thèmes, qui correspondent chacun à un besoin de BibLibre. Pour chaque thème, un ou deux tickets sont détaillés, avec le raisonnement suivi et les choix effectués. Les autres sont résumés plus brièvement.
 	
 	La première section rappelle les mécanismes d'Odoo sur lesquels reposent tous ces développements. Les sections suivantes traitent successivement du cycle de vente, du lien entre les ventes et la gestion de la relation client, du suivi des projets et des contrats, de l'adaptation de l'interface et enfin de l'utilisation des modules communautaires.
 	
@@ -370,6 +384,7 @@
 	Ce choix d'un contrôle côté serveur rend la règle indépendante de l'interface. Il a un coût limité, puisque la méthode d'origine est toujours appelée lorsque l'annulation est autorisée.
 	
 	\subsection{Autres contrôles du cycle de vente}
+	\label{sec:autres-controles}
 	
 	Plusieurs tickets plus courts complètent ces deux règles.
 	
@@ -377,7 +392,21 @@
 	
 	Le ticket~272 donne la valeur \enquote{Vente} par défaut au champ qui distingue les devis de vente des devis de maintenance. Le cas le plus fréquent est ainsi prérempli, et aucun devis n'est plus enregistré sans type, ce qui fiabilise les analyses qui séparent ces deux activités \acompleter{les anciens devis sans type ont-ils été mis à jour~?}.
 	
-	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle.
+	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle. Le modèle des motifs d'annulation provient du module \texttt{sale\_cancel\_reason} de l'OCA. J'ai donc proposé cette modification à l'OCA, afin que tous les utilisateurs du module puissent archiver leurs motifs. Je l'ai soumise le 27~octobre~2026 sous la forme d'une demande de fusion sur le dépôt \texttt{sale-workflow}~\cite{prsale}. Elle tient en une seule ligne, présentée dans l'extrait~\ref{lst:active}.
+
+% Code réel de la demande de fusion OCA/sale-workflow#4696 (seule la
+% dernière ligne est ajoutée). Le contenu du listing reste collé à la
+% marge pour conserver l'indentation Python.
+\begin{lstlisting}[language=Python, caption={Ajout du champ \texttt{active} au modèle des motifs d'annulation (module \texttt{sale\_cancel\_reason}, dernière ligne)}, label={lst:active}]
+class SaleOrderCancelReason(models.Model):
+    _name = "sale.order.cancel.reason"
+    _description = "Sale Order Cancel Reason"
+
+    name = fields.Char("Reason", required=True, translate=True)
+    active = fields.Boolean(default=True)
+\end{lstlisting}
+
+Un mainteneur de l'OCA m'a d'abord demandé de reformuler le titre de la demande et le message de commit selon les conventions de l'association, qui commencent par \texttt{[IMP] sale\_cancel\_reason:} suivi d'une courte description. Les tests automatiques du dépôt passent. La demande reste toutefois ouverte au moment où j'écris ces lignes, car l'accord de contribution (CLA) exigé par l'OCA n'a pas encore été signé. La demande est en attente de cette signature.
 	
 	Le ticket~301, enfin, corrige une confusion héritée d'Odoo~8. L'ancienne installation stockait la description de la prestation rédigée par BibLibre dans le champ \texttt{client\_order\_ref}, alors que ce champ standard est prévu pour la référence propre au client, comme le numéro de son bon de commande. J'ai créé un champ \texttt{description} sur les devis, adapté la reprise des données pour placer chaque information dans le bon champ, puis fait en sorte que la facture reprenne à la fois la référence du client et la description. Ce ticket relève autant de la migration que des règles de vente, puisqu'il remet les données en accord avec le sens standard des champs d'Odoo~18 \acompleter{comment la reprise des données a été réalisée~: script, outil de migration, requête SQL}.
 	
@@ -465,15 +494,50 @@
 	
 	Les tickets~118 et~269 montrent comment un simple besoin d'installation peut mener à une contribution. Dans Odoo~18, un filtre de recherche enregistré est soit personnel, soit partagé avec tous les utilisateurs. Le module \texttt{filter\_multi\_user} de l'OCA permet de le partager avec quelques personnes seulement, ce qui intéressait BibLibre pour que chaque équipe dispose de ses propres filtres sans encombrer ceux des autres.
 	
-	Le ticket~118 a consisté à installer ce module et à étudier ses limites. Le choix des destinataires d'un filtre passait par un menu technique réservé aux administrateurs, ce qui le rendait peu utilisable au quotidien \acompleter{résultat de l'étude d'amélioration ergonomique}.
+	Le ticket~118 a consisté à installer ce module et à étudier ses limites. Le choix des destinataires d'un filtre passait par un menu technique réservé aux administrateurs, ce qui le rendait peu utilisable au quotidien. Cette étude a préparé l'amélioration décrite plus bas.
 	
-	Le ticket~269 est apparu ensuite. Un utilisateur sans droits d'administration ne pouvait pas enregistrer de filtre partagé et obtenait un message d'erreur. Le gérant avait formulé deux hypothèses~: soit il manquait une permission à attribuer, soit le module exigeait à tort une permission particulière et devait être corrigé. \acompleter{cause exacte identifiée et démarche suivie pour la trouver~: droits d'accès du modèle, règles d'enregistrement, groupes}.
+	Le ticket~269 est apparu ensuite. Un utilisateur sans droits d'administration ne pouvait pas enregistrer de filtre partagé et obtenait un message d'erreur. Le gérant avait formulé deux hypothèses~: soit il manquait une permission à attribuer, soit le module exigeait à tort une permission particulière et devait être corrigé. Mon analyse a montré que c'était bien le module qu'il fallait corriger.
 	
-	\acompleter{modification apportée au module}
+	Mon travail sur ce module a finalement porté sur deux points. J'ai d'abord corrigé les droits, pour qu'un utilisateur sans droits d'administration puisse enregistrer un filtre partagé. J'ai ensuite permis de choisir directement les personnes avec qui l'on partage un filtre, sans passer par le menu technique. Seuls les utilisateurs désignés voient ainsi le filtre, ce qui répond au besoin de départ.
 	
-	Plutôt que de garder cette correction dans les modules propres à BibLibre, je l'ai proposée à l'OCA sous la forme d'une demande de fusion sur le dépôt du module \acompleter{lien, dépôt concerné, statut de la demande et retours des relecteurs}. Cette démarche a deux avantages. Le correctif profite à tous les utilisateurs du module, et BibLibre n'a pas à le maintenir seule lors des prochaines versions. Elle m'a aussi confronté à des exigences plus strictes que celles d'un dépôt interne~: règles de style de l'OCA, vérifications automatiques et relecture par des développeurs extérieurs à l'entreprise \acompleter{à adapter selon ce qui s'est réellement passé}.
+	Plutôt que de garder ces modifications dans les modules propres à BibLibre, je les ai proposées à l'OCA le 27~octobre~2026, sur le dépôt \texttt{server-ux}~\cite{prserverux}. Je les ai présentées sous la forme d'un nouveau module, \texttt{filter\_multi\_user\_ui}, qui complète \texttt{filter\_multi\_user}. Ce module modifie l'interface de recherche d'Odoo, écrite avec le cadriciel OWL, à l'aide de correctifs JavaScript (\emph{patchs}) et d'extensions de gabarits XML. Lorsqu'un utilisateur enregistre un filtre partagé, une zone \enquote{Partager avec} apparaît. Elle propose un champ de recherche et une liste de cases à cocher pour choisir les destinataires parmi les utilisateurs internes. Dans la liste des favoris, une icône placée à côté de chaque filtre partagé ouvre sa fiche pour modifier ensuite les destinataires.
+
+Au moment de l'enregistrement, les utilisateurs choisis sont ajoutés au filtre, avec l'auteur lui-même, dans le champ \texttt{manual\_user\_ids} fourni par \texttt{filter\_multi\_user}. L'extrait~\ref{lst:partage} montre ce passage.
+
+% Code réel de la demande de fusion OCA/server-ux#1376
+% (fichier filter_multi_user_ui/static/src/js/search_model_patch.js).
+\begin{lstlisting}[language=JavaScript, caption={Ajout des destinataires choisis à la description du filtre enregistré (\texttt{search\_model\_patch.js})}, label={lst:partage}]
+import { patch } from "@web/core/utils/patch";
+import { SearchModel } from "@web/search/search_model";
+import { user } from "@web/core/user";
+
+patch(SearchModel.prototype, {
+    _getIrFilterDescription(params = {}) {
+        const result = super._getIrFilterDescription(params);
+        if (this._abiSharedUserIds && this._abiSharedUserIds.length) {
+            const ids = [...new Set([...this._abiSharedUserIds, user.userId])];
+            result.irFilter.manual_user_ids = [[6, 0, ids]];
+            this._abiSharedUserIds = null;
+        }
+        return result;
+    },
+});
+\end{lstlisting}
+
+La méthode d'origine prépare la description du filtre, puis le correctif y ajoute la liste des destinataires. L'objet \texttt{Set} évite les doublons si l'auteur s'est lui-même coché. La commande \mbox{\texttt{[6, 0, ids]}} est la notation de l'ORM d'Odoo qui remplace le contenu d'un champ \emph{many2many} par la liste donnée.
+
+Cette démarche a deux avantages. L'amélioration profite à tous les utilisateurs du module, et BibLibre n'a pas à la maintenir seule lors des prochaines versions. Elle m'a aussi confronté à des exigences plus strictes que celles d'un dépôt interne. Le 23~novembre~2026, un relecteur de l'OCA a demandé des modifications. Il m'a d'abord proposé d'intégrer cette interface directement dans \texttt{filter\_multi\_user} plutôt que dans un module séparé, puisqu'elle n'a de sens qu'avec lui et ne dépend que du module \texttt{web}, toujours installé. Il a ensuite demandé de rendre le code conforme aux règles de l'OCA~:
+\begin{itemize}
+	\item déclarer l'OCA comme auteur et utiliser la licence AGPL-3 du module de base~;
+	\item ajouter les fragments de documentation attendus et faire passer les vérifications automatiques de style (\emph{pre-commit})~;
+	\item remplacer les textes écrits en dur en français par des chaînes anglaises traduisibles~;
+	\item retirer le code inutilisé et les noms propres à BibLibre~;
+	\item ajouter un test.
+\end{itemize}
+
+Ces remarques montrent l'écart entre un code écrit pour un seul client et un code destiné à une communauté. Ce qui fonctionne chez BibLibre doit encore être traduisible, testé, documenté et conforme aux conventions communes pour être accepté. La demande est encore ouverte, et ces corrections font partie de ce qu'il me reste à faire.
 	
-	Ce ticket est celui qui illustre le mieux la culture de BibLibre. Une entreprise qui vit du logiciel libre a tout intérêt à corriger les problèmes à la source plutôt qu'à les contourner chez elle.
+	J'ai suivi la même démarche pour l'archivage des motifs d'annulation du ticket~280, proposé au module \texttt{sale\_cancel\_reason} (cf.~section~\ref{sec:autres-controles}). Le ticket~269 reste toutefois celui qui illustre le mieux la culture de BibLibre. Une entreprise qui vit du logiciel libre a tout intérêt à corriger les problèmes à la source plutôt qu'à les contourner chez elle.
 	
 	\section*{Bilan des réalisations}
 	
@@ -484,7 +548,7 @@
 	\addcontentsline{toc}{chapter}{Conclusion}
 	\markboth{Conclusion}{}
 	
-	Ce stage s'est déroulé chez BibLibre, une entreprise de services spécialisée dans les logiciels libres pour les bibliothèques, au moment où elle faisait passer son outil de gestion d'Odoo~8 à Odoo~18. Ma mission consistait à adapter cette nouvelle version aux processus de l'entreprise, à partir des demandes de son gérant. Les vingt et un tickets traités ont permis de fiabiliser le cycle de vente, de relier les ventes à la gestion de la relation client, de rendre plus cohérent le suivi des projets et des contrats et d'alléger l'interface. Plusieurs besoins ont été couverts par des modules de l'OCA, et l'un d'eux a donné lieu à une contribution à cette communauté.
+	Ce stage s'est déroulé chez BibLibre, une entreprise de services spécialisée dans les logiciels libres pour les bibliothèques, au moment où elle faisait passer son outil de gestion d'Odoo~8 à Odoo~18. Ma mission consistait à adapter cette nouvelle version aux processus de l'entreprise, à partir des demandes de son gérant. Les \acompleter{nombre exact, plus de trente} tickets traités ont permis de fiabiliser le cycle de vente, de relier les ventes à la gestion de la relation client, de rendre plus cohérent le suivi des projets et des contrats et d'alléger l'interface. Plusieurs besoins ont été couverts par des modules de l'OCA, et j'ai proposé à cette communauté des améliorations de deux de ses modules.
 	
 	Ce travail ouvre plusieurs perspectives. À court terme, \acompleter{tickets en cours ou restant à traiter d'ici la fin du stage, et date de bascule définitive vers Odoo~18}. À plus long terme, l'écriture de tests automatisés pour les règles de gestion les plus sensibles et la documentation des adaptations faciliteraient la prochaine montée de version.
 	
@@ -517,6 +581,14 @@
 		Livres Hebdo, \emph{Logiciels pour bibliothèques 2014~: nouveaux acteurs, nouvelles solutions}.
 		\url{https://www.livreshebdo.fr/article/logiciels-pour-bibliotheques-2014-nouveaux-acteurs-nouvelles-solutions}, consulté le 2~décembre~2026.
 		
+		\bibitem{prsale}
+		F.~Tovignonnou, \emph{[18.0][IMP] sale\_cancel\_reason: Add \enquote{active} field for cancel reason}, demande de fusion n\textsuperscript{o}~4696, dépôt OCA/sale-workflow, GitHub, 27~octobre~2026.
+		\url{https://github.com/OCA/sale-workflow/pull/4696}, consulté le 21~décembre~2026.
+		
+		\bibitem{prserverux}
+		F.~Tovignonnou, \emph{[ADD] new module to improve filter\_multi\_user UI}, demande de fusion n\textsuperscript{o}~1376, dépôt OCA/server-ux, GitHub, 27~octobre~2026.
+		\url{https://github.com/OCA/server-ux/pull/1376}, consulté le 21~décembre~2026.
+		
 		\bibitem{odoodoc}
 		Odoo~S.A., \emph{Odoo 18.0 Developer Documentation}.
 		\url{https://www.odoo.com/documentation/18.0/developer.html}, consulté le \acompleter{date}.
@@ -533,6 +605,7 @@
 	\markboth{Glossaire}{}
 	
 	\begin{description}[style=nextline]
+		\item[CLA] \emph{Contributor License Agreement}, accord par lequel un contributeur autorise un projet libre à diffuser le code qu'il propose.
 		\item[CRM] \emph{Customer Relationship Management}, gestion de la relation client.
 		\item[ERP] \emph{Enterprise Resource Planning}, progiciel de gestion intégré.
 		\item[OCA] \emph{Odoo Community Association}, association qui maintient des modules libres pour Odoo.
@@ -558,6 +631,8 @@
 	% ===================== Annexes ======================================
 	% Chaque annexe doit être citée dans le corps du texte.
 	\chapter{Liste des tickets traités}
+	\acompleter{ajouter les tickets manquants (plus de trente au total)}
+
 	\label{an:tickets}
 	
 	\begin{longtable}{@{}r p{6cm} p{6.5cm}@{}}
