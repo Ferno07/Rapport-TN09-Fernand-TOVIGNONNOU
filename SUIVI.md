@@ -12,7 +12,7 @@ On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier
 - L'agent rédige **uniquement à partir de ces pièces**. Ce qui n'y figure pas n'est pas inventé : soit on le retire, soit on le laisse en rouge.
 - Ne jamais copier de code de BibLibre dans ce dépôt, hormis de courts extraits cités dans le rapport.
 - Pas de LaTeX sur l'ordinateur personnel de Fernand : le PDF est compilé ailleurs.
-- Modules (précisé par Fernand) : 4 approches chez BibLibre — (1) module OCA installé tel quel, (2) fork d'un module OCA modifié, (3) module `abi_<nom_du_module>` qui hérite du module d'origine, (4) nouveau module propre à BibLibre. Écrit au chapitre 2. Ne PAS écrire « seuls les modules abi_ sont spécifiques » (faux : les forks le sont aussi).
+- Modules (précisé par Fernand) : 4 approches chez BibLibre — (1) module OCA installé tel quel, (2) fork d'un module OCA modifié, (3) module `abi_<nom_du_module>` qui hérite du module d'origine, (4) nouveau module propre à BibLibre (préfixe `abi_` possible, pas obligatoire). Mes tickets ne relèvent PAS majoritairement de l'approche 3 (dit par Fernand). Écrit au chapitre 2. Ne PAS écrire « seuls les modules abi_ sont spécifiques » (faux : les forks le sont aussi).
 - Chez BibLibre : branche `task_<n>` par ticket, fusion dans `develop`, étiquette « à tester / valider », commits `Gitea #<n> : titre court` + ligne vide + explication (écrit dans le chapitre 2).
 - Personnes : Paul Poulain (`ppoulain`) = gérant, auteur des tickets ; Arthur Suzuki (`asuzuki`) = tuteur, revue et fusion des PR.
 

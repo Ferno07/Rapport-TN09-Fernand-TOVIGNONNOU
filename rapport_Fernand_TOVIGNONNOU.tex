@@ -284,9 +284,9 @@
 		\item installer tel quel un module de l'OCA, dont le code reste sur les dépôts de l'association~;
 		\item créer une copie (\emph{fork}) d'un module de l'OCA et la modifier~;
 		\item créer un module complémentaire, nommé \texttt{abi\_} suivi du nom du module d'origine, qui hérite des modèles et des vues de celui-ci pour les adapter, comme \texttt{abi\_sale\_additions} pour les ventes ou \texttt{abi\_project} pour les projets~;
-		\item développer un module entièrement nouveau, propre aux besoins de BibLibre.
+		\item développer un module entièrement nouveau, propre aux besoins de BibLibre, dont le nom peut aussi commencer par \texttt{abi\_}, sans que ce soit une obligation.
 	\end{enumerate}
-	La plupart de mes tickets relevaient de la troisième approche. Elle laisse intact le code d'origine, qu'il vienne d'Odoo ou de l'OCA, et regroupe les adaptations propres à BibLibre dans des modules clairement identifiés.
+	La troisième approche laisse intact le code d'origine, qu'il vienne d'Odoo ou de l'OCA, et regroupe les adaptations propres à BibLibre dans des modules clairement identifiés.
 	
 	Il n'existait pas de cahier des charges global. Les besoins étaient exprimés ticket par ticket par le gérant, avec un niveau de précision variable. Certains tickets décrivaient exactement le résultat attendu, comme celui sur l'état des contrats, qui fixait les valeurs possibles et leurs couleurs. D'autres posaient un problème et laissaient le choix de la solution. Pour ces derniers, une partie de mon travail a consisté à proposer une solution et à la faire valider avant de développer.
 	
