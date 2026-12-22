@@ -277,7 +277,16 @@
 	
 	Ce travail s'inscrit dans la migration de l'outil de gestion de BibLibre d'Odoo~8 vers Odoo~18. Entre ces deux versions, l'interface a été entièrement refondue, plusieurs modèles de données ont changé et une partie des modules communautaires a été réécrite. Une migration de cette ampleur ne consiste donc pas seulement à transférer les données. Il faut aussi vérifier, pour chaque habitude de travail, si Odoo~18 la permet encore, si elle doit être reconstruite ou si elle peut être abandonnée.
 	
-	À mon arrivée, l'installation Odoo~18 existait déjà, et le dépôt \texttt{odoo\_addons\_abi} contenait plusieurs modules spécifiques, comme \texttt{abi\_crm\_additions} \acompleter{état exact de la migration à l'arrivée~: date prévue de bascule, données déjà reprises, qui avait mené ce travail}. Une convention de nommage permet de distinguer ces modules~: seuls ceux dont le nom commence par \texttt{abi\_}, comme \texttt{abi\_sale\_additions} ou \texttt{abi\_project}, ont été développés spécialement pour BibLibre. Les autres modules installés proviennent d'Odoo lui-même ou de l'OCA. Je n'ai donc pas construit l'outil de zéro. J'ai repris un existant, qu'il fallait comprendre avant de le modifier.
+	À mon arrivée, l'installation Odoo~18 existait déjà, et le dépôt \texttt{odoo\_addons\_abi} contenait plusieurs modules spécifiques, comme \texttt{abi\_crm\_additions} \acompleter{état exact de la migration à l'arrivée~: date prévue de bascule, données déjà reprises, qui avait mené ce travail}. Je n'ai donc pas construit l'outil de zéro. J'ai repris un existant, qu'il fallait comprendre avant de le modifier.
+	
+	Pour répondre à un besoin, BibLibre dispose de quatre approches, de la moins à la plus spécifique~:
+	\begin{enumerate}
+		\item installer tel quel un module de l'OCA, dont le code reste sur les dépôts de l'association~;
+		\item créer une copie (\emph{fork}) d'un module de l'OCA et la modifier~;
+		\item créer un module complémentaire, nommé \texttt{abi\_} suivi du nom du module d'origine, qui hérite des modèles et des vues de celui-ci pour les adapter, comme \texttt{abi\_sale\_additions} pour les ventes ou \texttt{abi\_project} pour les projets~;
+		\item développer un module entièrement nouveau, propre aux besoins de BibLibre.
+	\end{enumerate}
+	La plupart de mes tickets relevaient de la troisième approche. Elle laisse intact le code d'origine, qu'il vienne d'Odoo ou de l'OCA, et regroupe les adaptations propres à BibLibre dans des modules clairement identifiés.
 	
 	Il n'existait pas de cahier des charges global. Les besoins étaient exprimés ticket par ticket par le gérant, avec un niveau de précision variable. Certains tickets décrivaient exactement le résultat attendu, comme celui sur l'état des contrats, qui fixait les valeurs possibles et leurs couleurs. D'autres posaient un problème et laissaient le choix de la solution. Pour ces derniers, une partie de mon travail a consisté à proposer une solution et à la faire valider avant de développer.
 	
