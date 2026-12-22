@@ -536,7 +536,7 @@ def toggle_invoiceable(self):
 	
 	\subsection{Réutiliser plutôt que développer}
 	
-	Le ticket~286 en donne un exemple. Les utilisateurs souhaitaient voir, dans la liste des commandes, le montant déjà facturé et le montant restant à facturer. Plutôt que de développer ces calculs, nous avons choisi d'installer le module \texttt{sale\_order\_invoice\_amount}, issu du dépôt \texttt{sale-workflow} de l'OCA, qui fournit exactement ces deux champs. Mon travail a consisté à vérifier sa compatibilité avec Odoo~18, à l'intégrer à l'installation de BibLibre et à afficher les nouvelles colonnes \acompleter{méthode d'intégration~: sous-module Git, liste de dépendances, chemin des modules}.
+	Le ticket~286 en donne un exemple. Le gérant souhaitait voir, dans la liste des commandes, le montant déjà facturé et le montant restant à facturer. Plutôt que de développer ces calculs, il a demandé l'installation du module \texttt{sale\_order\_invoice\_amount}, issu du dépôt \texttt{sale-workflow} de l'OCA, qui fournit exactement ces deux champs. Les modules de l'OCA utilisés par BibLibre sont déclarés dans un fichier de configuration de l'outil Gitman, qui récupère chaque module depuis son dépôt d'origine et le place dans un dossier réservé aux modules externes. J'y ai ajouté ce module, puis je l'ai inscrit dans le script de migration, qui installe la liste des modules nécessaires lors du passage à Odoo~18. Le gérant a ensuite testé et validé le résultat.
 	
 	Le ticket~120 relevait de la même démarche, avec l'étude d'un module d'annonces \acompleter{nom et origine du module, besoin auquel il devait répondre, conclusion de l'étude}.
 	
