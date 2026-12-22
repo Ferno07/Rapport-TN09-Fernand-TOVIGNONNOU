@@ -514,7 +514,7 @@ def toggle_invoiceable(self):
 	
 	\subsection{Description des projets dans les vues de synthèse}
 	
-	Le ticket~263 illustre une difficulté propre à la migration. Sous Odoo~8, la description d'un projet tenait sur une ligne et s'affichait facilement dans les listes. Sous Odoo~18, c'est un texte enrichi au format HTML, sur plusieurs lignes, qui ne peut pas être affiché tel quel dans une colonne ou sur une carte de la vue kanban. J'ai créé un champ calculé qui extrait la première ligne de la description en retirant les balises HTML, puis je l'ai ajouté à la vue liste et aux cartes de la vue kanban. Les utilisateurs retrouvent ainsi l'information qu'ils avaient sous Odoo~8 \acompleter{champ stocké ou non, outil utilisé pour retirer le HTML}.
+	Le ticket~263 illustre une difficulté propre à la migration. Sous Odoo~8, la description d'un projet tenait sur une ligne et s'affichait facilement dans les listes. Sous Odoo~18, c'est un texte enrichi au format HTML, sur plusieurs lignes, qui ne peut pas être affiché tel quel dans une colonne ou sur une carte de la vue kanban. J'ai ajouté la description comme colonne facultative de la vue liste. Pour les cartes de la vue kanban, j'ai créé un champ calculé qui retire les balises HTML de la description, la ramène sur une seule ligne et en garde les 120 premiers caractères. Ce champ n'est pas stocké en base~: il est recalculé à l'affichage. Le gérant a validé le résultat, et les utilisateurs retrouvent ainsi l'information qu'ils avaient sous Odoo~8.
 	
 	\section{Adapter l'interface au métier de BibLibre}
 	
