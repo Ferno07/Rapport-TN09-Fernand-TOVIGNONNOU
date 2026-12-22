@@ -405,11 +405,19 @@ def _action_cancel(self):
 	
 	Le ticket~272 concerne le champ du module spécifique \texttt{abi\_sale\_maintenance\_type}, qui distingue les devis de vente des devis de maintenance. Ce champ n'avait pas de valeur par défaut, et la zone restait vide à la création d'un devis. Il a suffi d'ajouter l'attribut \texttt{default} à la définition du champ pour que la valeur \enquote{Vente}, le cas le plus fréquent, soit préremplie. Une valeur par défaut ne s'applique qu'aux nouveaux enregistrements~: les devis déjà créés sans type n'ont pas été modifiés par ce ticket. Elle n'empêche pas non plus de vider la zone, puisque le champ n'est pas obligatoire.
 	
-	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle. Le modèle des motifs d'annulation provient du module \texttt{sale\_cancel\_reason} de l'OCA. Comme cette modification pouvait servir à tous les utilisateurs du module, il m'a été proposé de la soumettre à l'OCA, ce que j'ai fait. Je l'ai soumise le 27~octobre~2026 sous la forme d'une demande de fusion sur le dépôt \texttt{sale-workflow}~\cite{prsale}. Elle tient en une seule ligne~: l'ajout de ce champ.
+	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle. Le modèle des motifs d'annulation provient du module \texttt{sale\_cancel\_reason} de l'OCA. Comme cette modification pouvait servir à tous les utilisateurs du module, il m'a été proposé de la soumettre à l'OCA, ce que j'ai fait. Je l'ai soumise le 27~octobre~2026 sous la forme d'une demande de fusion sur le dépôt \texttt{sale-workflow}~\cite{prsale}. Elle tient en une seule ligne, présentée dans l'extrait~\ref{lst:active}.
 
 % Code réel de la demande de fusion OCA/sale-workflow#4696 (seule la
 % dernière ligne est ajoutée). Le contenu du listing reste collé à la
 % marge pour conserver l'indentation Python.
+\begin{lstlisting}[language=Python, caption={Ajout du champ \texttt{active} au modèle des motifs d'annulation (module \texttt{sale\_cancel\_reason}, dernière ligne)}, label={lst:active}]
+class SaleOrderCancelReason(models.Model):
+    _name = "sale.order.cancel.reason"
+    _description = "Sale Order Cancel Reason"
+
+    name = fields.Char("Reason", required=True, translate=True)
+    active = fields.Boolean(default=True)
+\end{lstlisting}
 
 Un mainteneur de l'OCA m'a d'abord demandé de reformuler le titre de la demande et le message de commit selon les conventions de l'association, qui commencent par \texttt{[IMP] sale\_cancel\_reason:} suivi d'une courte description. Les tests automatiques du dépôt passent. La demande reste toutefois ouverte au moment où j'écris ces lignes, car l'accord de contribution (CLA) exigé par l'OCA n'a pas encore été signé. La demande est en attente de cette signature.
 	
@@ -463,7 +471,19 @@ Un mainteneur de l'OCA m'a d'abord demandé de reformuler le titre de la demande
 	
 	Une réunion avec des utilisatrices a ensuite montré que le sujet ne faisait pas consensus. Certaines tenaient à garder deux indicateurs distincts, par exemple pour laisser environ huit jours entre la fin d'une tâche et sa facturation. D'autres souhaitaient qu'une tâche terminée soit automatiquement facturable. Le ticket a donc été mis en attente pour être discuté au sein du groupe de travail \enquote{Projet}. Le gérant a finalement retenu la règle initiale, qu'il a qualifiée de \enquote{contournement élégant}~: elle rend impossible la facturation d'une tâche inachevée, tout en laissant à ceux qui le souhaitent la possibilité de terminer une tâche sans la rendre facturable tout de suite. Le ticket ne m'a été attribué qu'une fois cette décision prise.
 	
-	Le module de l'OCA fait passer la case \enquote{Facturable} d'un état à l'autre par une méthode dédiée, \texttt{toggle\_invoiceable}, appelée par un bouton. J'ai surchargé cette méthode dans le module \texttt{abi\_project}, en déclarant le module de l'OCA parmi ses dépendances. Après l'appel au comportement d'origine, la surcharge recherche l'étape \enquote{Terminé}, dont le nom est défini par une constante du module, puis y place les tâches devenues facturables qui ne s'y trouvent pas encore. Les deux autres points de la règle ne demandaient aucun code, puisqu'il suffisait de ne rien modifier dans ces cas.
+	Le module de l'OCA fait passer la case \enquote{Facturable} d'un état à l'autre par une méthode dédiée, \texttt{toggle\_invoiceable}, appelée par un bouton. J'ai surchargé cette méthode dans le module \texttt{abi\_project}, en déclarant le module de l'OCA parmi ses dépendances. Après l'appel au comportement d'origine, la surcharge recherche l'étape \enquote{Terminé}, dont le nom est défini par une constante du module, puis y place les tâches devenues facturables qui ne s'y trouvent pas encore. Les deux autres points de la règle ne demandaient aucun code, puisqu'il suffisait de ne rien modifier dans ces cas. L'extrait~\ref{lst:facturable} présente cette surcharge.
+	
+	\begin{lstlisting}[language=Python, caption={Passage automatique à l'étape \enquote{Terminé} d'une tâche rendue facturable (\texttt{abi\_project/models/project\_task.py})}, label={lst:facturable}]
+def toggle_invoiceable(self):
+    res =super().toggle_invoiceable()
+    done_type = self.env["project.task.type"].search(
+        [("name", "=", DONE_STAGE_NAME)], limit=1)
+    if done_type:
+        self.filtered(
+            lambda t: t.invoiceable and t.stage_id != done_type
+        ).write({"stage_id": done_type.id})
+    return res
+	\end{lstlisting}
 
 	Cette solution a deux limites. D'une part, la règle ne s'applique que lorsque la case est modifiée par ce bouton~: une modification par un import ou par un autre module ne change pas l'étape de la tâche. Un contrôle dans la méthode \texttt{write} couvrirait tous les cas. D'autre part, l'étape \enquote{Terminé} est retrouvée par son nom~: si elle était renommée, la recherche échouerait et la tâche resterait simplement dans son étape, sans message d'erreur.
 	
