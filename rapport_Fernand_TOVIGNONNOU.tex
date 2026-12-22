@@ -464,16 +464,34 @@ return {"type": "ir.actions.act_window_close"}
 	
 	\subsection{Cohérence entre tâches terminées et facturables}
 	
-	Le ticket~152 est celui dont le besoin a le plus évolué avant le développement. Dans Odoo, une tâche peut être marquée \enquote{Terminée} et \enquote{Facturable}, deux indicateurs indépendants. Une tâche pouvait donc être facturable sans être terminée, ce qui revient à facturer un travail inachevé.
+	Le ticket~152 est celui dont le besoin a le plus été discuté avant le développement. Sur une tâche, BibLibre utilise deux informations indépendantes~: l'étape \enquote{Terminé}, qui indique que le travail est fini, et la case \enquote{Facturable}, ajoutée par le module \texttt{sale\_order\_invoicing\_finished\_task} de l'OCA, qui indique que la tâche peut être facturée. Une tâche pouvait donc être facturable sans être terminée, ce qui revient à facturer un travail inachevé.
 	
-	La solution n'allait pas de soi, car les utilisateurs n'étaient pas d'accord entre eux. Certains voulaient garder deux indicateurs distincts, notamment pour laisser un délai entre la fin d'une tâche et sa facturation. D'autres souhaitaient qu'une tâche terminée devienne automatiquement facturable. La question a été tranchée par le groupe de travail \enquote{Projet} de l'entreprise, qui a retenu une règle asymétrique~:
+	Le gérant avait d'abord proposé une règle asymétrique~:
 	\begin{itemize}
 		\item cocher \enquote{Facturable} sur une tâche non terminée la marque automatiquement comme terminée~;
-		\item cocher \enquote{Terminée} ne modifie pas l'indicateur \enquote{Facturable}~;
+		\item marquer une tâche comme terminée ne modifie pas la case \enquote{Facturable}~;
 		\item décocher \enquote{Facturable} laisse la tâche terminée.
 	\end{itemize}
 	
-	Cette règle rend impossible la facturation d'une tâche inachevée, tout en conservant la souplesse demandée par une partie des utilisateurs. Elle a été mise en œuvre \acompleter{dans l'interface avec un \texttt{onchange}, côté serveur dans la méthode \texttt{write}, ou les deux~; si les deux, expliquer pourquoi}. Ce ticket m'a surtout appris qu'un développement peut dépendre d'une décision collective, et qu'il vaut mieux attendre cette décision que d'imposer une solution technique à un désaccord fonctionnel.
+	Une réunion avec des utilisatrices a ensuite montré que le sujet ne faisait pas consensus. Certaines tenaient à garder deux indicateurs distincts, par exemple pour laisser environ huit jours entre la fin d'une tâche et sa facturation. D'autres souhaitaient qu'une tâche terminée soit automatiquement facturable. Le ticket a donc été mis en attente pour être discuté au sein du groupe de travail \enquote{Projet}. Le gérant a finalement retenu la règle initiale, qu'il a qualifiée de \enquote{contournement élégant}~: elle rend impossible la facturation d'une tâche inachevée, tout en laissant à ceux qui le souhaitent la possibilité de terminer une tâche sans la rendre facturable tout de suite. Le ticket ne m'a été attribué qu'une fois cette décision prise.
+	
+	Le module de l'OCA fait passer la case \enquote{Facturable} d'un état à l'autre par une méthode dédiée, \texttt{toggle\_invoiceable}, appelée par un bouton. J'ai surchargé cette méthode dans le module \texttt{abi\_project}, en déclarant le module de l'OCA parmi ses dépendances. Après l'appel au comportement d'origine, la surcharge recherche l'étape \enquote{Terminé}, dont le nom est défini par une constante du module, puis y place les tâches devenues facturables qui ne s'y trouvent pas encore. Les deux autres points de la règle ne demandaient aucun code, puisqu'il suffisait de ne rien modifier dans ces cas. L'extrait~\ref{lst:facturable} présente cette surcharge.
+	
+	\begin{lstlisting}[language=Python, caption={Passage automatique à l'étape \enquote{Terminé} d'une tâche rendue facturable (\texttt{abi\_project/models/project\_task.py})}, label={lst:facturable}]
+def toggle_invoiceable(self):
+    res =super().toggle_invoiceable()
+    done_type = self.env["project.task.type"].search(
+        [("name", "=", DONE_STAGE_NAME)], limit=1)
+    if done_type:
+        self.filtered(
+            lambda t: t.invoiceable and t.stage_id != done_type
+        ).write({"stage_id": done_type.id})
+    return res
+	\end{lstlisting}
+	
+	Mon tuteur a fusionné la demande de fusion (\#236), puis le gérant a testé et validé le résultat. Cette solution a deux limites. D'une part, la règle ne s'applique que lorsque la case est modifiée par ce bouton~: une modification par un import ou par un autre module ne change pas l'étape de la tâche. Un contrôle dans la méthode \texttt{write} couvrirait tous les cas. D'autre part, l'étape \enquote{Terminé} est retrouvée par son nom~: si elle était renommée, la recherche échouerait et la tâche resterait simplement dans son étape, sans message d'erreur.
+	
+	Ce ticket m'a montré qu'un développement peut dépendre d'une décision collective. Le code tient en quelques lignes~; la vraie difficulté était de s'accorder sur la règle, et c'est parce que cette décision avait été prise avant mon intervention que le développement a été rapide et validé sans correction.
 	
 	\subsection{Clôture d'un projet}
 	

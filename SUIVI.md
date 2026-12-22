@@ -2,7 +2,7 @@
 
 Fichier à lire en premier par tout agent qui reprend le travail. **Mettre à jour à la fin de chaque séance** (puis commit + push).
 
-Dernière mise à jour : 22/12/2026 (tickets 276, 80, 101 faits).
+Dernière mise à jour : 22/12/2026 (tickets 276, 80, 101, 152 faits).
 
 ## Méthode de travail actuelle
 
@@ -21,8 +21,8 @@ On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier
 | 276 | Commande non modifiable après confirmation | **Fait** (22/12). Vue XML seule (`readonly` sur `order_line` si `state in ('sale','done')`), PR #307, aucune correction, validé par le gérant. Limite (pas de contrôle serveur) décrite. Reste à vérifier : `done` existe-t-il encore dans `sale.order.state` en Odoo 18 (sinon seul `sale` agit) ; ce point n'est pas dans le rapport. |
 | 80 | Interdire l'annulation d'une commande facturée | **Fait** (22/12). Contrôle dans `_action_cancel` (surcharge existante qui gère projets/tâches), avant `super()` ; critère : au moins une facture `posted` (brouillon ne bloque pas) ; extrait du code réel ; PR #311 ; validé par le gérant (son 1er commentaire confondait avec le 276, à ignorer). À vérifier : qu'`action_cancel` passe bien par un assistant puis `_action_cancel` en Odoo 18 ; qu'une facture annulée par un avoir bloque encore l'annulation (avoirs inclus dans `invoice_ids`). |
 | 101 | Fermer l'opportunité à la confirmation du devis | **Fait** (22/12). PR #235 puis #238 + correctif ; 3 corrections décrites (pas de confirmation si « Annuler » → `super()` seulement après validation, contexte `abi_opportunity_handled` ; motif reporté sur les devis et plus seulement en message ; `crm.lost.reason` remplacé par `sale.order.cancel.reason`) ; extrait final de l'assistant reconstitué depuis le diff collé (sans +/-) : à relire. Pas encore vu le code de la surcharge `action_confirm` (dans `sale_order.py`). |
-| 152 | voir `kit-ia/fiches/152.md` | **Prochain** |
-| secondaires | voir `kit-ia/fiches/secondaires.md` | À faire |
+| 152 | Tâches terminées et facturables | **Fait** (22/12). Surcharge de `toggle_invoiceable` (module OCA `sale_order_invoicing_finished_task`, ajouté aux dépendances de `abi_project`) ; étape « Terminé » cherchée par son nom (`DONE_STAGE_NAME`) ; PR #236 ; validé sans correction. Débat (réunion avec deux utilisatrices, prénoms retirés du rapport) puis « contournement élégant » du gérant. Limites : seulement via le bouton, recherche par nom. À vérifier : que ce module est bien de l'OCA. |
+| secondaires | voir `kit-ia/fiches/secondaires.md` | **Prochain** |
 
 ## Autres points en rouge (hors tickets)
 
