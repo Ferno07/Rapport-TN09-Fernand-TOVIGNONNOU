@@ -28,6 +28,8 @@ On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier
 
 ## Autres points en rouge (hors tickets)
 
+- Frise chronologique des tickets : refusée par Fernand (22/12), le passage en rouge a été retiré. Ne pas la reproposer.
+
 - Nombre exact de tickets (« plus de trente ») : apparaît à plusieurs endroits, plus la liste des tickets manquants en annexe.
 - Chapitre BibLibre : historique (`\averifier`), marché AMU 2024, éditeurs propriétaires, pôles de l'entreprise.
 - Intitulé exact de la convention, état de la migration à l'arrivée.
