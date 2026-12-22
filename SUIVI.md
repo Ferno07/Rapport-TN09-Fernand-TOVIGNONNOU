@@ -6,7 +6,7 @@ Dernière mise à jour : 22/12/2026 (tickets 276, 80, 101, 152 faits).
 
 ## Méthode de travail actuelle
 
-- **Rester simple** : Fernand veut des réponses précises et claires, sans soulever de subtilités techniques secondaires. Ne poser une question que si elle bloque le rapport. Dans le rapport, ne pas alourdir avec du code ou des noms techniques peu utiles : pas d'extrait pour les tickets secondaires. Ne rien répéter : un mécanisme (ex. installation d'un module OCA via Gitman) est expliqué une fois, au premier ticket concerné (286), puis on y renvoie. Ne pas écrire « le gérant a validé » à chaque ticket (déjà dit au chapitre 2).
+- **Rester simple** : Fernand veut des réponses précises et claires, sans soulever de subtilités techniques secondaires. Ne poser une question que si elle bloque le rapport. Dans le rapport, ne pas alourdir avec du code ou des noms techniques peu utiles : pas d'extrait pour les tickets secondaires. Extraits de code : 3 seulement (276 vue XML, 80 surcharge Python, 269 JavaScript OCA) ; ceux de 101, 152 et 280 ont été retirés le 22/12 à la demande de Fernand, ne pas les remettre. Ne rien répéter : un mécanisme (ex. installation d'un module OCA via Gitman) est expliqué une fois, au premier ticket concerné (286), puis on y renvoie. Ne pas écrire « le gérant a validé » à chaque ticket (déjà dit au chapitre 2).
 
 On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier{...}` dans `rapport_Fernand_TOVIGNONNOU.tex`) ticket par ticket.
 

@@ -153,8 +153,7 @@
 
 	After presenting BibLibre and its team, this report describes the internship assignment, then details the main achievements before drawing conclusions.
 	\clearpage
-	
-	
+
 	% Sommaire : uniquement les chapitres (une page), avec numéros de page
 	\begingroup
 	\setcounter{tocdepth}{0}
@@ -405,19 +404,11 @@ def _action_cancel(self):
 	
 	Le ticket~272 concerne le champ du module spécifique \texttt{abi\_sale\_maintenance\_type}, qui distingue les devis de vente des devis de maintenance. Ce champ n'avait pas de valeur par défaut, et la zone restait vide à la création d'un devis. Il a suffi d'ajouter l'attribut \texttt{default} à la définition du champ pour que la valeur \enquote{Vente}, le cas le plus fréquent, soit préremplie. Une valeur par défaut ne s'applique qu'aux nouveaux enregistrements~: les devis déjà créés sans type n'ont pas été modifiés par ce ticket. Elle n'empêche pas non plus de vider la zone, puisque le champ n'est pas obligatoire.
 	
-	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle. Le modèle des motifs d'annulation provient du module \texttt{sale\_cancel\_reason} de l'OCA. J'ai donc proposé cette modification à l'OCA, afin que tous les utilisateurs du module puissent archiver leurs motifs. Je l'ai soumise le 27~octobre~2026 sous la forme d'une demande de fusion sur le dépôt \texttt{sale-workflow}~\cite{prsale}. Elle tient en une seule ligne, présentée dans l'extrait~\ref{lst:active}.
+	Le ticket~280 permet de retirer un motif d'annulation devenu inutile. Un tel motif ne pouvait pas être supprimé dès qu'un devis l'avait utilisé, car la base de données refusait de supprimer un enregistrement encore référencé. Plutôt que de forcer la suppression, j'ai ajouté au modèle des motifs le champ \texttt{active}, que l'ORM d'Odoo reconnaît automatiquement. Un motif peut ainsi être archivé~: il disparaît des choix proposés lors d'une annulation, mais reste lié aux devis déjà annulés, ce qui préserve l'historique. Ce ticket est un bon exemple de réutilisation d'un mécanisme standard plutôt que de création d'une logique nouvelle. Le modèle des motifs d'annulation provient du module \texttt{sale\_cancel\_reason} de l'OCA. J'ai donc proposé cette modification à l'OCA, afin que tous les utilisateurs du module puissent archiver leurs motifs. Je l'ai soumise le 27~octobre~2026 sous la forme d'une demande de fusion sur le dépôt \texttt{sale-workflow}~\cite{prsale}. Elle tient en une seule ligne~: l'ajout de ce champ.
 
 % Code réel de la demande de fusion OCA/sale-workflow#4696 (seule la
 % dernière ligne est ajoutée). Le contenu du listing reste collé à la
 % marge pour conserver l'indentation Python.
-\begin{lstlisting}[language=Python, caption={Ajout du champ \texttt{active} au modèle des motifs d'annulation (module \texttt{sale\_cancel\_reason}, dernière ligne)}, label={lst:active}]
-class SaleOrderCancelReason(models.Model):
-    _name = "sale.order.cancel.reason"
-    _description = "Sale Order Cancel Reason"
-
-    name = fields.Char("Reason", required=True, translate=True)
-    active = fields.Boolean(default=True)
-\end{lstlisting}
 
 Un mainteneur de l'OCA m'a d'abord demandé de reformuler le titre de la demande et le message de commit selon les conventions de l'association, qui commencent par \texttt{[IMP] sale\_cancel\_reason:} suivi d'une courte description. Les tests automatiques du dépôt passent. La demande reste toutefois ouverte au moment où j'écris ces lignes, car l'accord de contribution (CLA) exigé par l'OCA n'a pas encore été signé. La demande est en attente de cette signature.
 	
@@ -447,20 +438,7 @@ Un mainteneur de l'OCA m'a d'abord demandé de reformuler le titre de la demande
 		\item \textbf{Reporter le motif sur les devis annulés.} Lors d'une séance de travail avec mon tuteur, nous avons constaté que le motif choisi n'était pas enregistré sur les devis annulés. Je l'ajoutais seulement sous forme de message dans leur historique. J'ai corrigé ce point dans une seconde demande de fusion (\#238).
 		\item \textbf{Utiliser la bonne liste de motifs.} Le gérant a ensuite constaté que la fenêtre proposait les motifs de perte des opportunités, propres au CRM, au lieu des motifs d'annulation des devis. Comme ces deux listes sont des modèles distincts, le motif choisi ne pouvait pas être enregistré dans le champ prévu sur le devis, et la zone restait vide sans aucun message d'erreur. J'ai remplacé le champ de l'assistant par un lien vers le modèle des motifs d'annulation des devis, \texttt{sale.order.cancel.reason}, et le motif est maintenant écrit sur les autres devis avant leur annulation.
 	\end{itemize}
-	
-	L'extrait~\ref{lst:assistant} montre la partie de l'assistant qui applique le choix de l'utilisateur, dans sa version finale.
-	
-	\begin{lstlisting}[language=Python, caption={Application du choix de l'utilisateur dans l'assistant, version finale (\texttt{abi\_sale\_additions/wizards/abi\_sale\_confirm\_opportunity.py}, extrait)}, label={lst:assistant}]
-others = order._abi_other_opportunity_quotations()
-order.with_context(abi_opportunity_handled=True).action_confirm()
-if self.choice == "win":
-    if self.cancel_reason_id:
-        others.write({"cancel_reason_id": self.cancel_reason_id.id})
-    others._action_cancel()
-    order.opportunity_id.action_set_won()
-return {"type": "ir.actions.act_window_close"}
-	\end{lstlisting}
-	
+
 	L'automatisation complète aurait été plus simple à développer, mais elle aurait pu fermer à tort des devis encore valables. L'assistant laisse la décision à l'utilisateur dans le seul cas ambigu, sans lui imposer d'action dans les cas simples. Ce ticket m'a aussi appris à me méfier des erreurs silencieuses~: le mauvais choix de liste ne provoquait aucune erreur, et seul le test fonctionnel du gérant l'a révélé. Enfin, les motifs enregistrés sur les devis annulés sont ceux du module \texttt{sale\_cancel\_reason} de l'OCA, que le ticket~280 a ensuite permis d'archiver.
 	
 	\subsection{Adapter le planning prévisionnel des opportunités}
@@ -484,20 +462,8 @@ return {"type": "ir.actions.act_window_close"}
 	
 	Une réunion avec des utilisatrices a ensuite montré que le sujet ne faisait pas consensus. Certaines tenaient à garder deux indicateurs distincts, par exemple pour laisser environ huit jours entre la fin d'une tâche et sa facturation. D'autres souhaitaient qu'une tâche terminée soit automatiquement facturable. Le ticket a donc été mis en attente pour être discuté au sein du groupe de travail \enquote{Projet}. Le gérant a finalement retenu la règle initiale, qu'il a qualifiée de \enquote{contournement élégant}~: elle rend impossible la facturation d'une tâche inachevée, tout en laissant à ceux qui le souhaitent la possibilité de terminer une tâche sans la rendre facturable tout de suite. Le ticket ne m'a été attribué qu'une fois cette décision prise.
 	
-	Le module de l'OCA fait passer la case \enquote{Facturable} d'un état à l'autre par une méthode dédiée, \texttt{toggle\_invoiceable}, appelée par un bouton. J'ai surchargé cette méthode dans le module \texttt{abi\_project}, en déclarant le module de l'OCA parmi ses dépendances. Après l'appel au comportement d'origine, la surcharge recherche l'étape \enquote{Terminé}, dont le nom est défini par une constante du module, puis y place les tâches devenues facturables qui ne s'y trouvent pas encore. Les deux autres points de la règle ne demandaient aucun code, puisqu'il suffisait de ne rien modifier dans ces cas. L'extrait~\ref{lst:facturable} présente cette surcharge.
-	
-	\begin{lstlisting}[language=Python, caption={Passage automatique à l'étape \enquote{Terminé} d'une tâche rendue facturable (\texttt{abi\_project/models/project\_task.py})}, label={lst:facturable}]
-def toggle_invoiceable(self):
-    res =super().toggle_invoiceable()
-    done_type = self.env["project.task.type"].search(
-        [("name", "=", DONE_STAGE_NAME)], limit=1)
-    if done_type:
-        self.filtered(
-            lambda t: t.invoiceable and t.stage_id != done_type
-        ).write({"stage_id": done_type.id})
-    return res
-	\end{lstlisting}
-	
+	Le module de l'OCA fait passer la case \enquote{Facturable} d'un état à l'autre par une méthode dédiée, \texttt{toggle\_invoiceable}, appelée par un bouton. J'ai surchargé cette méthode dans le module \texttt{abi\_project}, en déclarant le module de l'OCA parmi ses dépendances. Après l'appel au comportement d'origine, la surcharge recherche l'étape \enquote{Terminé}, dont le nom est défini par une constante du module, puis y place les tâches devenues facturables qui ne s'y trouvent pas encore. Les deux autres points de la règle ne demandaient aucun code, puisqu'il suffisait de ne rien modifier dans ces cas.
+
 	Cette solution a deux limites. D'une part, la règle ne s'applique que lorsque la case est modifiée par ce bouton~: une modification par un import ou par un autre module ne change pas l'étape de la tâche. Un contrôle dans la méthode \texttt{write} couvrirait tous les cas. D'autre part, l'étape \enquote{Terminé} est retrouvée par son nom~: si elle était renommée, la recherche échouerait et la tâche resterait simplement dans son étape, sans message d'erreur.
 	
 	Ce ticket m'a montré qu'un développement peut dépendre d'une décision collective. Le code tient en quelques lignes~; la vraie difficulté était de s'accorder sur la règle, et c'est parce que cette décision avait été prise avant mon intervention que le développement a été rapide et validé sans correction.
@@ -607,8 +573,7 @@ Ces remarques montrent l'écart entre un code écrit pour un seul client et un c
 	\acompleter{points négatifs ou difficultés~: par exemple la prise en main d'Odoo, la compréhension d'un existant peu documenté, l'absence de tests automatisés}
 	
 	\acompleter{place du stage dans le parcours GI et le projet professionnel~: ce que le stage confirme ou change dans le choix de filière et les objectifs après l'UTC}
-	
-	
+
 	% ===================== Pages finales ==================================
 	% ===================== Bibliographie ================================
 	% Pages web : toujours indiquer la date de consultation.
@@ -668,8 +633,7 @@ Ces remarques montrent l'écart entre un code écrit pour un seul client et un c
 		\item[VPN] \emph{Virtual Private Network}, réseau privé virtuel qui permet d'accéder au réseau interne d'une entreprise depuis l'extérieur.
 		\item[XPath] Langage de sélection de nœuds XML, utilisé pour hériter des vues Odoo.
 	\end{description}
-	
-	
+
 	% Table des matières détaillée en fin de document (consigne « Sommaire »)
 	\begingroup
 	\setcounter{tocdepth}{2}
@@ -713,6 +677,5 @@ Ces remarques montrent l'écart entre un code écrit pour un seul client et un c
 		301 & Description et référence client               & Nouveau champ, migration \\
 		\bottomrule
 	\end{longtable}
-	
-	
+
 \end{document}
