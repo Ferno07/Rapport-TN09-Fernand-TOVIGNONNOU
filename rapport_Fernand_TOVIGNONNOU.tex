@@ -420,20 +420,39 @@ Un mainteneur de l'OCA m'a d'abord demandé de reformuler le titre de la demande
 	
 	\subsection{Fermer l'opportunité à la confirmation d'un devis}
 	
-	Lorsqu'un devis était confirmé, l'opportunité à laquelle il était rattaché restait ouverte. Il fallait la marquer comme gagnée à la main, puis traiter un par un les autres devis de la même opportunité, devenus sans objet. En pratique, ces opérations étaient souvent oubliées, et le CRM ne reflétait plus la situation commerciale réelle.
-	
-	L'automatisation demandée devait pourtant tenir compte de plusieurs situations. J'ai distingué trois cas au moment de la confirmation~:
+	Lorsqu'un devis était confirmé, l'opportunité à laquelle il était rattaché restait ouverte. Il fallait la marquer comme gagnée à la main, puis traiter un par un les autres devis de la même opportunité, devenus sans objet. Le gérant a décrit précisément le comportement attendu dans le ticket, en distinguant trois cas au moment de la confirmation~:
 	\begin{itemize}
 		\item si le devis n'est rattaché à aucune opportunité, rien ne change~;
 		\item si l'opportunité ne compte qu'un seul devis, elle est marquée comme gagnée et fermée automatiquement~;
 		\item si l'opportunité compte plusieurs devis, une fenêtre demande à l'utilisateur ce qu'il souhaite faire.
 	\end{itemize}
 	
-	Dans le dernier cas, la fenêtre propose par défaut de marquer l'opportunité comme gagnée et de clôturer les autres devis en choisissant un motif. Elle permet aussi de laisser l'opportunité ouverte, par exemple lorsque plusieurs devis correspondent à des prestations distinctes que le client pourrait accepter séparément.
+	Dans le dernier cas, la fenêtre propose par défaut de marquer l'opportunité comme gagnée, de la fermer et d'annuler les autres devis en choisissant un motif. Elle permet aussi de laisser l'opportunité ouverte sans toucher aux autres devis, par exemple lorsque plusieurs devis correspondent à des prestations distinctes que le client pourrait accepter séparément.
 	
-	Techniquement, ce ticket combine deux éléments. Le premier est une surcharge de la méthode de confirmation des devis, \texttt{action\_confirm}, qui détermine le cas rencontré. Le second est un assistant, c'est-à-dire un modèle temporaire (\texttt{TransientModel}) associé à une vue et à une action, qui affiche la fenêtre de choix et applique la décision de l'utilisateur. Les données d'un assistant ne sont pas conservées durablement, ce qui convient à une fenêtre qui ne sert qu'au moment de la confirmation.
+	Techniquement, ce ticket combine deux éléments. Le premier est une surcharge de la méthode de confirmation des devis, \texttt{action\_confirm}, qui détermine le cas rencontré. Le second est un assistant, c'est-à-dire un modèle temporaire (\texttt{TransientModel}) associé à une vue, qui affiche la fenêtre de choix et applique la décision de l'utilisateur. Les données d'un assistant ne sont pas conservées durablement, ce qui convient à une fenêtre qui ne sert qu'au moment de la confirmation.
 	
-	L'automatisation complète aurait été plus simple à développer, mais elle aurait pu fermer à tort des devis encore valables. L'assistant laisse la décision à l'utilisateur dans le seul cas ambigu, sans lui imposer d'action dans les cas simples. Les motifs saisis lors de la clôture des autres devis alimentent en outre les statistiques sur les affaires perdues, ce qui rejoint le ticket~280 sur les motifs d'annulation \acompleter{ajustements demandés dans les quatre commentaires du ticket et difficultés rencontrées}.
+	Ce ticket est aussi celui qui a connu le plus d'allers-retours, et il montre bien le fonctionnement de la double validation. Trois corrections ont suivi la première version.
+	
+	\begin{itemize}
+		\item \textbf{Ne pas confirmer en cas d'annulation.} Après en avoir parlé avec le gérant, mon tuteur a relevé que si l'utilisateur fermait la fenêtre avec \enquote{Annuler}, le devis devait rester non confirmé. Il fallait donc que la surcharge de \texttt{action\_confirm} n'appelle le comportement standard (\texttt{super()}) que si l'utilisateur valide son choix. Lorsque l'opportunité compte plusieurs devis, la surcharge se contente désormais d'ouvrir l'assistant. C'est l'assistant qui confirme ensuite le devis, en appelant de nouveau \texttt{action\_confirm} avec un indicateur dans le contexte, \texttt{abi\_opportunity\_handled}, pour ne pas rouvrir la fenêtre.
+		\item \textbf{Reporter le motif sur les devis annulés.} Lors d'une séance de travail avec mon tuteur, nous avons constaté que le motif choisi n'était pas enregistré sur les devis annulés. Je l'ajoutais seulement sous forme de message dans leur historique. J'ai corrigé ce point dans une seconde demande de fusion (\#238).
+		\item \textbf{Utiliser la bonne liste de motifs.} Le gérant a ensuite constaté que la fenêtre proposait les motifs de perte des opportunités, propres au CRM, au lieu des motifs d'annulation des devis. Comme ces deux listes sont des modèles distincts, le motif choisi ne pouvait pas être enregistré dans le champ prévu sur le devis, et la zone restait vide sans aucun message d'erreur. J'ai remplacé le champ de l'assistant par un lien vers le modèle des motifs d'annulation des devis, \texttt{sale.order.cancel.reason}, et le motif est maintenant écrit sur les autres devis avant leur annulation.
+	\end{itemize}
+	
+	L'extrait~\ref{lst:assistant} montre la partie de l'assistant qui applique le choix de l'utilisateur, dans sa version finale. Le gérant a ensuite testé les deux cas, avec un seul devis puis avec deux devis, et validé le ticket.
+	
+	\begin{lstlisting}[language=Python, caption={Application du choix de l'utilisateur dans l'assistant, version finale (\texttt{abi\_sale\_additions/wizards/abi\_sale\_confirm\_opportunity.py}, extrait)}, label={lst:assistant}]
+others = order._abi_other_opportunity_quotations()
+order.with_context(abi_opportunity_handled=True).action_confirm()
+if self.choice == "win":
+    if self.cancel_reason_id:
+        others.write({"cancel_reason_id": self.cancel_reason_id.id})
+    others._action_cancel()
+    order.opportunity_id.action_set_won()
+return {"type": "ir.actions.act_window_close"}
+	\end{lstlisting}
+	
+	L'automatisation complète aurait été plus simple à développer, mais elle aurait pu fermer à tort des devis encore valables. L'assistant laisse la décision à l'utilisateur dans le seul cas ambigu, sans lui imposer d'action dans les cas simples. Ce ticket m'a aussi appris à me méfier des erreurs silencieuses~: le mauvais choix de liste ne provoquait aucune erreur, et seul le test fonctionnel du gérant l'a révélé. Enfin, les motifs enregistrés sur les devis annulés sont ceux du module \texttt{sale\_cancel\_reason} de l'OCA, que le ticket~280 a ensuite permis d'archiver.
 	
 	\subsection{Adapter le planning prévisionnel des opportunités}
 	
