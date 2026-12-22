@@ -19,8 +19,8 @@ On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier
 | Ticket | Sujet | État |
 |---|---|---|
 | 276 | Commande non modifiable après confirmation | **Fait** (22/12). Vue XML seule (`readonly` sur `order_line` si `state in ('sale','done')`), PR #307, aucune correction, validé par le gérant. Limite (pas de contrôle serveur) décrite. Reste à vérifier : `done` existe-t-il encore dans `sale.order.state` en Odoo 18 (sinon seul `sale` agit) ; ce point n'est pas dans le rapport. |
-| 80 | Interdire l'annulation d'une commande facturée | **Prochain.** L'extrait de code du rapport est une version simplifiée non vérifiée : à remplacer par le code réel. |
-| 101 | voir `kit-ia/fiches/101.md` | À faire |
+| 80 | Interdire l'annulation d'une commande facturée | **Fait** (22/12). Contrôle dans `_action_cancel` (surcharge existante qui gère projets/tâches), avant `super()` ; critère : au moins une facture `posted` (brouillon ne bloque pas) ; extrait du code réel ; PR #311 ; validé par le gérant (son 1er commentaire confondait avec le 276, à ignorer). À vérifier : qu'`action_cancel` passe bien par un assistant puis `_action_cancel` en Odoo 18 ; qu'une facture annulée par un avoir bloque encore l'annulation (avoirs inclus dans `invoice_ids`). |
+| 101 | voir `kit-ia/fiches/101.md` | **Prochain** |
 | 152 | voir `kit-ia/fiches/152.md` | À faire |
 | secondaires | voir `kit-ia/fiches/secondaires.md` | À faire |
 

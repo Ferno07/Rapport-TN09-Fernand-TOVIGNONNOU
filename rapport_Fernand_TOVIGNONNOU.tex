@@ -368,31 +368,24 @@
 	
 	Le ticket~80 traite d'un problème voisin. Odoo~18 permettait d'annuler une commande déjà facturée en partie. On obtenait alors des factures émises rattachées à une commande annulée, ce qui crée une incohérence entre les ventes et la comptabilité et fausse le suivi du chiffre d'affaires.
 	
-	Ici, un simple masquage du bouton \enquote{Annuler} n'aurait pas suffi, car une annulation peut être déclenchée autrement que par ce bouton. J'ai donc surchargé la méthode d'annulation du modèle des commandes, \texttt{action\_cancel}, pour qu'elle vérifie l'existence de factures avant d'appeler le comportement standard. Si la commande est déjà facturée, l'annulation est refusée et un message explique pourquoi à l'utilisateur. L'extrait~\ref{lst:annulation} présente le principe de cette surcharge.
+	La demande du gérant était explicite~: dès qu'une commande a été partiellement facturée, on ne doit plus pouvoir l'annuler. Un simple masquage du bouton \enquote{Annuler} n'aurait pas suffi, car une annulation peut être déclenchée autrement que par ce bouton. J'ai donc placé le contrôle côté serveur, dans la méthode \texttt{\_action\_cancel} du modèle des commandes. C'est la méthode interne qui réalise l'annulation~: la méthode \texttt{action\_cancel}, appelée par le bouton, peut d'abord ouvrir un assistant avant d'y aboutir. Le module \texttt{abi\_sale\_additions} surchargeait déjà cette méthode pour passer les projets et les tâches liés à la commande dans l'état \enquote{Annulé} ou \enquote{Suspendu}. J'ai ajouté le contrôle au début de cette surcharge, avant l'appel au comportement standard. Si l'annulation est refusée, rien n'est donc modifié, ni la commande, ni ses projets. L'extrait~\ref{lst:annulation} présente ce début de méthode.
 	
-	\begin{lstlisting}[language=Python, caption={Principe du blocage de l'annulation d'une commande facturée (version simplifiée)}, label={lst:annulation}]
-		from odoo import _, models
-		from odoo.exceptions import UserError
-		
-		
-		class SaleOrder(models.Model):
-		_inherit = "sale.order"
-		
-		def action_cancel(self):
-		for order in self:
-		# Factures liées à la commande, hors factures annulées
-		factures = order.invoice_ids.filtered(
-		lambda f: f.state != "cancel")
-		if factures:
-		raise UserError(_(
-		"La commande %s a déjà été facturée et ne peut "
-		"pas être annulée.", order.name))
-		return super().action_cancel()
+	\begin{lstlisting}[language=Python, caption={Blocage de l'annulation d'une commande facturée, début de la méthode (\texttt{abi\_sale\_additions/models/sale\_order.py})}, label={lst:annulation}]
+def _action_cancel(self):
+    #Bloque l'annulation des commandes partiellement facturées
+    for order in self:
+        if any(move.state == 'posted' for move in order.invoice_ids):
+            raise UserError(
+                "Impossible d'annuler cette commande : elle a déjà été "
+                "(partiellement) facturée."
+            )
+    #Supprime les projets et les tâches aussitôt qu'on supprime une commande
+    res = super()._action_cancel()
 	\end{lstlisting}
 	
-	\acompleter{remplacer l'extrait par le code réellement livré, et préciser le critère retenu~: une facture en brouillon suffit-elle à bloquer l'annulation, ou seulement une facture validée~?}
+	Le critère retenu est la présence d'au moins une facture validée, c'est-à-dire dans l'état \texttt{posted}. Une facture encore en brouillon ne bloque pas l'annulation~: elle n'a pas été émise et peut encore être supprimée. Une facture validée, en revanche, a une existence comptable, et c'est elle qui rendrait incohérente une commande annulée.
 	
-	Ce choix d'un contrôle côté serveur rend la règle indépendante de l'interface. Il a un coût limité, puisque la méthode d'origine est toujours appelée lorsque l'annulation est autorisée.
+	Le développement a été fusionné dans la branche de développement (demande de fusion \#311), puis testé et validé par le gérant. Contrairement au ticket~276, la règle est ici indépendante de l'interface. Son coût reste limité, puisque la méthode d'origine est toujours appelée lorsque l'annulation est autorisée.
 	
 	\subsection{Autres contrôles du cycle de vente}
 	\label{sec:autres-controles}
