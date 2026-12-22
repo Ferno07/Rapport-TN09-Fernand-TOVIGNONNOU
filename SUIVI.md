@@ -32,6 +32,8 @@ On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier
 
 ## Autres points en rouge (hors tickets)
 
+- Formation « Sécurité des applications » (15-17, animée par Ravi Pachy) : ajoutée au chapitre 2 (Planning et déroulement). Manquent le mois et ce que Fernand en a retenu.
+
 - Frise chronologique des tickets : refusée par Fernand (22/12), le passage en rouge a été retiré. Ne pas la reproposer.
 
 - Nombre exact de tickets (« plus de trente ») : apparaît à plusieurs endroits, plus la liste des tickets manquants en annexe. **À faire à la fin du stage** (stage pas terminé au 22/12, Fernand y reviendra).
