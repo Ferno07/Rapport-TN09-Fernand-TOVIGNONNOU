@@ -32,7 +32,7 @@ On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier
 
 ## Autres points en rouge (hors tickets)
 
-- Formation « Sécurité des applications » (15-17 décembre 2026, animée par Ravi Pachy) : ajoutée au chapitre 2 (Planning et déroulement). Manque ce que Fernand en a retenu.
+- Formation « Sécurité des applications » (15-17 décembre 2026, animée par Ravi Pachy) : ajoutée au chapitre 2 (Planning et déroulement). Thèmes écrits : CSRF, jetons, cookies, authentification. Fernand reviendra peut-être pour ce qu'il en a retenu (à ajouter aussi en conclusion).
 
 - Frise chronologique des tickets : refusée par Fernand (22/12), le passage en rouge a été retiré. Ne pas la reproposer.
 
