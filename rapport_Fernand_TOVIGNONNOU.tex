@@ -504,7 +504,7 @@ def toggle_invoiceable(self):
 	
 	\subsection{Clôture d'un projet}
 	
-	Le ticket~198 prolonge cette logique à l'échelle du projet. Lorsqu'un projet était marqué comme terminé, ses tâches gardaient leur état, et il fallait les clôturer une par une. J'ai automatisé ce passage~: lorsqu'un projet devient terminé, toutes ses tâches passent à l'état terminé et sont marquées comme facturables. Le chef de projet gagne du temps et aucune tâche achevée n'échappe à la facturation \acompleter{déclencheur exact~: changement d'étape, case à cocher ou bouton}.
+	Le ticket~198 prolonge cette logique à l'échelle du projet. Lorsqu'un projet était marqué comme terminé, ses tâches gardaient leur état, et il fallait les clôturer une par une. En étudiant le besoin, j'ai constaté qu'un projet peut être marqué \enquote{Terminé} de plusieurs manières dans Odoo~18, qui ne modifient pas les mêmes champs et n'ont pas les mêmes effets. J'ai retenu le menu déroulant coloré qui indique l'avancement du projet (\enquote{En bonne voie}, \enquote{En danger}, \enquote{En retard}, \enquote{En attente}, \enquote{Terminé}), enregistré dans le champ \texttt{last\_update\_status}. J'ai surchargé la méthode \texttt{write} du modèle des projets~: lorsque ce champ prend la valeur \enquote{Terminé}, toutes les tâches du projet qui ne sont ni terminées ni annulées passent à l'état terminé. J'ai signalé dans le ticket que seul ce menu déclenche la clôture des tâches, afin que les utilisateurs sachent lequel employer. Le gérant a ensuite validé le fonctionnement. La contrepartie de ce choix est une limite~: si le projet est clôturé par un autre moyen, ses tâches restent ouvertes.
 	
 	\subsection{État et lisibilité des contrats}
 	
