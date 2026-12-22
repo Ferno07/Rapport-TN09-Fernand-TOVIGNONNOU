@@ -34,7 +34,7 @@ On complète les passages en rouge du rapport (`\acompleter{...}` et `\averifier
 
 - Nombre exact de tickets (« plus de trente ») : apparaît à plusieurs endroits, plus la liste des tickets manquants en annexe. **À faire à la fin du stage** (stage pas terminé au 22/12, Fernand y reviendra).
 - Chapitre BibLibre : historique (`\averifier`), marché AMU 2024, éditeurs propriétaires, pôles de l'entreprise.
-- Intitulé exact de la convention, état de la migration à l'arrivée.
+- Intitulé de la convention : **fait** (« Contribution à un logiciel libre »). Reste : état de la migration à l'arrivée.
 - Conclusion : bilan, points positifs/négatifs, projet professionnel, dates.
 
 Liste à jour : `grep -n "acompleter\|averifier" rapport_Fernand_TOVIGNONNOU.tex`.
