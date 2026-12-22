@@ -538,7 +538,7 @@ def toggle_invoiceable(self):
 	
 	Le ticket~286 en donne un exemple. Le gérant souhaitait voir, dans la liste des commandes, le montant déjà facturé et le montant restant à facturer. Plutôt que de développer ces calculs, il a demandé l'installation du module \texttt{sale\_order\_invoice\_amount}, issu du dépôt \texttt{sale-workflow} de l'OCA, qui fournit exactement ces deux champs. Les modules de l'OCA utilisés par BibLibre sont déclarés dans un fichier de configuration de l'outil Gitman, qui récupère chaque module depuis son dépôt d'origine et le place dans un dossier réservé aux modules externes. J'y ai ajouté ce module, puis je l'ai inscrit dans le script de migration, qui installe la liste des modules nécessaires lors du passage à Odoo~18. Le gérant a ensuite testé et validé le résultat.
 	
-	Le ticket~120 relevait de la même démarche, avec l'étude d'un module d'annonces \acompleter{nom et origine du module, besoin auquel il devait répondre, conclusion de l'étude}.
+	Le ticket~120 relevait de la même démarche. Le gérant m'a demandé d'étudier le module \texttt{announcement} du dépôt \texttt{server-ux} de l'OCA, qui permet de diffuser des annonces aux utilisateurs d'Odoo. Je l'ai intégré de la même manière, à une différence près~: pour ce dépôt, le fichier de configuration pointe désormais vers la copie (\emph{fork}) que BibLibre en maintient, et non vers le dépôt de l'OCA. Le gérant a testé et validé le module, qui fait maintenant partie de l'installation.
 	
 	\subsection{Du module installé à la contribution amont}
 	
@@ -695,7 +695,7 @@ Ces remarques montrent l'écart entre un code écrit pour un seul client et un c
 		80  & Annulation d'une commande partiellement facturée & Contrôle de cohérence \\
 		101 & Confirmation du devis : fermer l'opportunité   & Automatisation et assistant \\
 		118 & Installer filter\_multi\_user                  & Intégration d'un module OCA \\
-		120 & Étude d'un module d'annonces                   & Étude et intégration \\
+		120 & Module d'annonces de l'OCA                     & Étude et intégration \\
 		152 & Tâches terminées et facturables                & Règle de gestion \\
 		192 & Projets liés à un contact                      & Bouton intelligent \\
 		194 & Liste des contacts : ajout de champs           & Affichage \\
